@@ -1,11 +1,17 @@
-﻿using GameLib.Files;
-using GameLib.Files.SaveFiles;
-using GameLib.World;
-using SFML.System;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
+
+using Newtonsoft.Json;
+
+using SFML.System;
+
+using GameLib.Files;
+using GameLib.Files.SaveFiles;
+using GameLib.World;
+
 using static GameLib.Files.FilesManager;
+
 
 namespace GameLib
 {
@@ -25,8 +31,6 @@ namespace GameLib
             _ = IOHelper.CreateDirectory(FilesManagerConfig.PathDirResProps);
             _ = IOHelper.CreateDirectory(FilesManagerConfig.PathDirResWalls);
 
-            _ = IOHelper.CreateFile(FilesManagerConfig.PathFileWorld);
-
             World.World.CreateNewWorld(gridSize, tileRenderSize);
 
             WorldSave worldSave = new()
@@ -44,16 +48,27 @@ namespace GameLib
                 RessourcesWalls = []
             };
 
-            string worldSaveJson = Newtonsoft.Json.JsonConvert.SerializeObject(worldSave, Newtonsoft.Json.Formatting.Indented);
+            // WORLD
+            string worldSaveJson = JsonConvert.SerializeObject(worldSave, Newtonsoft.Json.Formatting.Indented);
 
+            _ = IOHelper.CreateFile(FilesManagerConfig.PathFileWorld);
             _ = IOHelper.WriteToFile(FilesManagerConfig.PathFileWorld, worldSaveJson, false, Encoding.UTF8);
 
+            // FIRST LEVEL
             LevelSave levelSave = new(World.World.CurrentLevel);
-
-            string levelSaveJson = Newtonsoft.Json.JsonConvert.SerializeObject(levelSave, Newtonsoft.Json.Formatting.Indented);
+            string levelSaveJson = JsonConvert.SerializeObject(levelSave, Newtonsoft.Json.Formatting.Indented);
 
             _ = IOHelper.CreateFile(worldSave.PathFirstLevel);
             _ = IOHelper.WriteToFile(worldSave.PathFirstLevel, levelSaveJson, false, Encoding.UTF8);
+
+            // PLAYER
+            PlayerSave playerSave = new(World.World.Player);
+            string playerSaveJson = JsonConvert.SerializeObject(playerSave, Formatting.Indented);
+
+            _ = IOHelper.CreateFile(FilesManagerConfig.PathFilePlayer);
+            _ = IOHelper.WriteToFile(FilesManagerConfig.PathFilePlayer, playerSaveJson, false, Encoding.UTF8);
+
+
 
             return FilesManagerConfig.PathFileWorld;
         }
@@ -71,18 +86,26 @@ namespace GameLib
             worldSave.RessourcesProps = World.World.TexturesPropsFiles.ToArray();
             worldSave.RessourcesWalls = World.World.TexturesWallsFiles.ToArray();
 
-            string worldSaveJson = Newtonsoft.Json.JsonConvert.SerializeObject(worldSave, Newtonsoft.Json.Formatting.Indented);
+            string worldSaveJson = JsonConvert.SerializeObject(worldSave, Formatting.Indented);
 
             _ = IOHelper.WriteToFile(FilesManagerConfig.PathFileWorld, worldSaveJson, false, Encoding.UTF8);
 
+            // LEVELS
             foreach (Level level in World.World.Levels)
             {
                 LevelSave levelSave = new LevelSave(level);
 
-                string levelSaveJson = Newtonsoft.Json.JsonConvert.SerializeObject(levelSave, Newtonsoft.Json.Formatting.Indented);
+                string levelSaveJson = JsonConvert.SerializeObject(levelSave, Formatting.Indented);
 
                 _ = IOHelper.WriteToFile(worldSave.PathFirstLevel, levelSaveJson, false, Encoding.UTF8);
             }
+
+            // PLAYER
+            PlayerSave playerSave = new(World.World.Player);
+            string playerSaveJson = JsonConvert.SerializeObject(playerSave, Formatting.Indented);
+
+            _ = IOHelper.WriteToFile(FilesManagerConfig.PathFilePlayer, playerSaveJson, false, Encoding.UTF8);
+
         }
     }
 }

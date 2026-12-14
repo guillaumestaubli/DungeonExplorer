@@ -39,6 +39,7 @@ namespace GameLib.Files
             private static string _pathDirResWalls = "";
 
             private static string _pathFileWorld = "";
+            private static string _pathFilePlayer = "";
 
             internal static void Init(string dirMain, string worldName)
             {
@@ -46,6 +47,7 @@ namespace GameLib.Files
                 _worldName = worldName;
 
                 _pathFileWorld = $@"{_dirMain}\{_worldName}.{GameLibConfig.Global.Ext_WorldBaseFile}";
+                _pathFilePlayer = $@"{_dirMain}\player.json";
 
                 InitSubDirectories();
             }
@@ -63,9 +65,12 @@ namespace GameLib.Files
 
                 _dirMain = dirMain.TrimEnd('\\');
 
+                _pathFileWorld = worldFile;
+                _pathFilePlayer = $@"{_dirMain}\player.json";
+
                 InitSubDirectories();
 
-                _pathFileWorld = worldFile;
+
             }
 
             private static void InitSubDirectories()
@@ -94,6 +99,7 @@ namespace GameLib.Files
             public static string PathDirResWalls { get { return _pathDirResWalls; } }
 
             public static string PathFileWorld { get { return _pathFileWorld; } }
+            public static string PathFilePlayer { get { return _pathFilePlayer; } }
 
             #endregion
 
@@ -135,12 +141,31 @@ namespace GameLib.Files
             return levelSave;
         }
 
+        public static PlayerSave LoadPlayerSave()
+        {
+            string content = string.Empty;
+
+            string path = FilesManagerConfig.PathFilePlayer;
+
+            IOResult ior = IOHelper.ReadToEnd(path, out content);
+
+            if (ior != IOResult.OK)
+                throw new Exception("Failed to read player file");
+
+            PlayerSave? playerSave = Newtonsoft.Json.JsonConvert.DeserializeObject<PlayerSave>(content);
+
+            if (playerSave == null)
+                throw new Exception("Failed to deserialize player file");
+
+            return playerSave;
+        }
+
         public static IOResult CopyTileTextureInProject(string sourceFileName, TileType type, out string destFileName)
         {
             destFileName = string.Empty;
 
             FileInfo origin = new FileInfo(sourceFileName);
-            
+
             if (!origin.Exists)
                 return IOResult.DONT_EXISTS;
 

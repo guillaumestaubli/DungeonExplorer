@@ -626,6 +626,13 @@ namespace GameEditor.Windows.WorldEditor
             this.ToolbarContainer.Child = _currentToolbar;
         }
 
+        private void Btn_EditLevel_Click(object sender, RoutedEventArgs e)
+        {
+            _currentToolbar = new EditLevelToolbar(World.CurrentLevel);
+
+            this.ToolbarContainer.Child = _currentToolbar;
+        }
+
         #endregion
 
         #region NAV_TAB_TILE
@@ -828,6 +835,6 @@ namespace GameEditor.Windows.WorldEditor
             _renderArea.SetView(_view);
         }
 
-
+        
     }
 }

@@ -71,7 +71,7 @@ namespace GameLib.Logging
         /// <param name="location"></param>
         /// <param name="message"></param>
         /// <param name="e"></param>
-        internal static void Debug(string location, string message, Exception? e)
+        internal static void Debug(string location, string message, Exception? e = null)
         {
             _swDebug.WriteLine(CreateLine("DEBUG", location, message, e));
             _swDebug.Flush();
@@ -83,7 +83,7 @@ namespace GameLib.Logging
         /// <param name="location"></param>
         /// <param name="message"></param>
         /// <param name="e"></param>
-        internal static void Info(string location, string message, Exception? e)
+        internal static void Info(string location, string message, Exception? e = null)
         {
             _swInfo.WriteLine(CreateLine("INFO", location, message, e));
             _swInfo.Flush();
@@ -95,7 +95,7 @@ namespace GameLib.Logging
         /// <param name="location"></param>
         /// <param name="message"></param>
         /// <param name="e"></param>
-        internal static void Warn(string location, string message, Exception? e)
+        internal static void Warn(string location, string message, Exception? e = null)
         {
             _swWarn.WriteLine(CreateLine("WARN", location, message, e));
             _swWarn.Flush();
@@ -107,7 +107,7 @@ namespace GameLib.Logging
         /// <param name="location"></param>
         /// <param name="message"></param>
         /// <param name="e"></param>
-        internal static void Error(string location, string message, Exception? e)
+        internal static void Error(string location, string message, Exception? e = null)
         {
             _swError.WriteLine(CreateLine("ERROR", location, message, e));
             _swError.Flush();

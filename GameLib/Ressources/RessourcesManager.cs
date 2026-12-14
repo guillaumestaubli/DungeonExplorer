@@ -12,6 +12,8 @@ using GameLib.Logging;
 using GameLib.World;
 using GameLib.World.Tiles;
 using GameLib.Ressources.Textures;
+using System.IO;
+using System.Reflection;
 
 namespace GameLib.Ressources
 {
@@ -54,7 +56,7 @@ namespace GameLib.Ressources
 
         private static PlayerTexture CreatePlayerTextureNotFound()
         {
-            string path = GameLibConfig.Textures.Path_Img_TextureNotFound;
+            string path = (Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "") + "\\" + GameLibConfig.Textures.Path_Img_TextureNotFound;
 
             Entities.Action action = Entities.Action.None;
 
@@ -314,7 +316,7 @@ namespace GameLib.Ressources
 
         public static PlayerTexture GetPlayerTexture(string name)
         {
-            PlayerTexture? texture = _playerTextures.Where(x => x.Name == name).FirstOrDefault();
+            PlayerTexture? texture = _playerTextures.FirstOrDefault(x => x.Name == name);
 
             if (texture == null)
                 return _playerTextureNotFound;

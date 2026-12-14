@@ -1,4 +1,5 @@
-﻿using GameLib.Ressources.Textures;
+﻿using GameLib.Ressources;
+using GameLib.Ressources.Textures;
 using SFML.Audio;
 using SFML.Graphics;
 using SFML.System;
@@ -61,19 +62,17 @@ namespace GameLib.Entities
             _renderPosition = new(0.0f, 0.0f);
             _renderSize = new(0.0f, 0.0f);
 
-            PlayerTextureLine line = new(0, Direction.None, 1);
+            _textures = [];
 
-            PlayerTexture texture = new(GameLibConfig.Textures.Path_Img_TextureNotFound, Action.None, [line], 1000);
-
-            _textures = new()
+            foreach (Entities.Action action in Enum.GetValues<Entities.Action>())
             {
-                { Action.None, texture }
-            };
+                _textures.Add(action, RessourcesManager.PlayerTextureNotFound);
+            }
 
             _texTimer = new(_texTimerInterval);
 
             _vaPlayer = GenerateVertexArrayPlayer();
-            _vaPlayerRenderStates = new(texture.Texture);
+            _vaPlayerRenderStates = new(RessourcesManager.PlayerTextureNotFound.Texture);
             _vaRectBounds = GenerateVertexArrayRectBounds();
             _vaPixelPerfectBounds = GenerateVertexArrayRectBounds();
         }
@@ -114,6 +113,35 @@ namespace GameLib.Entities
         }
 
         /// <summary>
+        /// Initialize the timer to update the animation based on the current texture used to draw the player
+        /// </summary>
+        private void InitializeTexTimer()
+        {
+            if (!_textures.ContainsKey(_action))
+            {
+                _texTimer = new(100);
+                _texTimer.Elapsed += OnTexTimerElapsed;
+                _texTimer.AutoReset = true;
+                _texTimer.Enabled = true;
+
+                return;
+            }
+
+            PlayerTexture texture = _textures[_action];
+
+            PlayerTextureLine line = texture.Lines.First(x => x.Direction == _direction);
+
+            _texTimer.Stop();
+            _texTimer.Dispose();
+
+            _texTimer = new(texture.AnimationDurationMs / line.TexturesCount);
+            _texTimer.Elapsed += OnTexTimerElapsed;
+            _texTimer.AutoReset = true;
+            _texTimer.Enabled = true;
+
+        }
+
+        /// <summary>
         /// Triggered each time the interval is reached. Update the _texCurrentIndex used to draw the correct texture part for the animation
         /// </summary>
         /// <param name="sender"></param>
@@ -131,6 +159,10 @@ namespace GameLib.Entities
                 _texCurrentIndex = 0;
         }
 
+        /// <summary>
+        /// Update the drawables of the player
+        /// </summary>
+        /// <param name="elapsedMs"></param>
         public void UpdateDrawables(long elapsedMs)
         {
             if (!_textures.ContainsKey(_action))
@@ -295,6 +327,10 @@ namespace GameLib.Entities
             }
         }
 
+        /// <summary>
+        /// Set a specific action for the player and initialize the texture timer based on thoses informations
+        /// </summary>
+        /// <param name="action"></param>
         public void SetAction(Action action = Action.Idle)
         {
             if (action == _action)
@@ -305,30 +341,17 @@ namespace GameLib.Entities
             InitializeTexTimer();
         }
 
-        private void InitializeTexTimer()
+        /// <summary>
+        /// Add or replace a texture for a specific action
+        /// </summary>
+        /// <param name="action"></param>
+        /// <param name="texture"></param>
+        public void AddTexture(Entities.Action action, PlayerTexture texture)
         {
-            if (!_textures.ContainsKey(_action))
-            {
-                _texTimer = new(100);
-                _texTimer.Elapsed += OnTexTimerElapsed;
-                _texTimer.AutoReset = true;
-                _texTimer.Enabled = true;
-
-                return;
-            }
-
-            PlayerTexture texture = _textures[_action];
-
-            PlayerTextureLine line = texture.Lines.First(x => x.Direction == _direction);
-
-            _texTimer.Stop();
-            _texTimer.Dispose();
-
-            _texTimer = new(texture.AnimationDurationMs / line.TexturesCount);
-            _texTimer.Elapsed += OnTexTimerElapsed;
-            _texTimer.AutoReset = true;
-            _texTimer.Enabled = true;
-
+            if (_textures.ContainsKey(action))
+                _textures[_action] = texture;
+            else
+                _textures.Add(action, texture);
         }
     }
 }

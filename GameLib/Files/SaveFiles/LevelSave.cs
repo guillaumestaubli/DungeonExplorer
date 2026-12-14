@@ -16,6 +16,8 @@ namespace GameLib.Files.SaveFiles
         public int GridSize_Y { get; set; } = -1;
         public float TileRenderSize_X { get; set; } = -1.0f;
         public float TileRenderSize_Y { get; set; } = -1.0f;
+        public int PlayerSpawnTile_X { get; set; } = 0;
+        public int PlayerSpawnTile_Y { get; set; } = 0;
 
         public TileSave[,] Tiles { get; set; } = new TileSave[0, 0];
         public PropSave[] Props { get; set; } = [];
@@ -34,6 +36,8 @@ namespace GameLib.Files.SaveFiles
             GridSize_Y = level.GridSize.Y;
             TileRenderSize_X = level.TileRenderSize.X;
             TileRenderSize_Y = level.TileRenderSize.Y;
+            PlayerSpawnTile_X = level.PlayerSpawnTile.X;
+            PlayerSpawnTile_Y = level.PlayerSpawnTile.Y;
 
             Tiles = new TileSave[level.GridSize.X, level.GridSize.Y];
             Props = new PropSave[level.Props.Count];

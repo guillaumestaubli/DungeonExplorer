@@ -60,11 +60,43 @@ namespace GameLib.World
         {
             bool outSuccess = true;
 
-            Level firstLevel = new Level(0, gridSize, tileRenderSize, "level_0");
+            // levels
+            _levels = [CreateDefaultFirstLevel(gridSize, tileRenderSize)];
 
-            _levels.Add(firstLevel);
+            // player
+            _player = CreateDefaultPlayer(tileRenderSize);
 
             return outSuccess;
+        }
+
+        private static Level CreateDefaultFirstLevel(Vector2i gridSize, Vector2f tileRenderSize)
+        {
+            Level outLevel = new(0, gridSize, tileRenderSize, "level_0");
+
+            return outLevel;
+        }
+
+        private static Player CreateDefaultPlayer(Vector2f renderSize)
+        {
+            Vector2i gridIndex = new(0, 0);
+            Vector2f position = new()
+            {
+                X = gridIndex.X * renderSize.X,
+                Y = gridIndex.Y * renderSize.Y
+            };
+
+            Vector2f size = renderSize;
+
+            Dictionary<Entities.Action, PlayerTexture> textures = [];
+
+            foreach (Entities.Action action in Enum.GetValues<Entities.Action>())
+            {
+                textures.Add(action, RessourcesManager.PlayerTextureNotFound);
+            }
+
+            Player outPlayer = new(position, size, textures);
+
+            return outPlayer;
         }
 
         /// <summary>
@@ -115,31 +147,37 @@ namespace GameLib.World
                 }
             }
 
-            DEV_CreatePlayer();
+            _player = LoadPlayer();
 
             return;
         }
 
-        private static void DEV_CreatePlayer()
+        private static Player LoadPlayer()
         {
-            Vector2i gridIndex = new(5, 5);
+            PlayerSave playerSave = FilesManager.LoadPlayerSave();
+
+            Vector2i gridIndex = _levels[_currentLevelIndex].PlayerSpawnTile;
 
             Vector2f position = new()
             {
                 X = gridIndex.X * _levels[_currentLevelIndex].TileRenderSize.X,
-                Y = gridIndex.Y * _levels[_currentLevelIndex].TileRenderSize.Y
+                Y = gridIndex.Y * _levels[_currentLevelIndex].TileRenderSize.Y,
             };
 
             Vector2f size = _levels[_currentLevelIndex].TileRenderSize;
 
-            Dictionary<Entities.Action, PlayerTexture> textures = new();
+            Dictionary<Entities.Action, PlayerTexture> textures = [];
 
-            foreach (PlayerTexture texture in RessourcesManager.PlayerTextures)
+            foreach (KeyValuePair<Entities.Action, string> keyVal in playerSave.Textures)
             {
-                textures.Add(texture.Action, texture);
+                PlayerTexture texture = RessourcesManager.GetPlayerTexture(keyVal.Value);
+
+                textures.Add(keyVal.Key, texture);
             }
 
-            _player = new(position, size, textures);
+            Player outPlayer = new(position, size, textures);
+
+            return outPlayer;
 
         }
 
@@ -301,6 +339,30 @@ namespace GameLib.World
 
             return props;
         }
+
+
+        public static bool SetPlayerSpawnTile(Vector2i gridIndex)
+        {
+            Level level = _levels[_currentLevelIndex];
+
+            Vector2i oldTile = level.PlayerSpawnTile;
+
+            if (gridIndex.X >= 0 && gridIndex.X < level.GridSize.X && gridIndex.Y >= 0 && gridIndex.Y < level.GridSize.Y)
+            {
+                level.PlayerSpawnTile = gridIndex;
+                Logger.Info("World.SetPlayerSpawnTile", $"Player spawn tile changed from [{oldTile.X};{oldTile.Y}] to [{gridIndex.X};{gridIndex.Y}]");
+            }
+            else
+            {
+                Logger.Warn("World.SetPlayerSpawnTile", $"New tile index was out of bounds : [{gridIndex.X};{gridIndex.Y}]");
+                return false;
+            }
+
+            _levels[_currentLevelIndex] = level;
+
+            return true;
+        }
+
 
         #endregion
 
