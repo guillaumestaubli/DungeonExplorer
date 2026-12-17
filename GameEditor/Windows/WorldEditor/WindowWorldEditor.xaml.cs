@@ -26,6 +26,7 @@ using GameEditor.Windows.WorldEditor.Toolbar.Prop;
 using GameEditor.Windows.WorldEditor.Toolbar.Tile;
 using GameEditor.Windows.Texture.ViewTexture;
 using GameLib;
+using GameEditor.Windows.Player;
 
 namespace GameEditor.Windows.WorldEditor
 {
@@ -181,7 +182,7 @@ namespace GameEditor.Windows.WorldEditor
             }
         }
 
-        private void DrawPlayer(Player player)
+        private void DrawPlayer(GameLib.Entities.Player player)
         {
             FloatRect viewBounds = new FloatRect(_viewPosition, _view.Size);
 
@@ -749,6 +750,13 @@ namespace GameEditor.Windows.WorldEditor
             ((ControlPlayerToolbar)_currentToolbar).LoadPlayer(World.Player);
 
             CenterViewOnPlayer();
+        }
+
+        private void Btn_BindPlayerTexturesToAction_Click(object sender, RoutedEventArgs e)
+        {
+            WindowBindPlayerTextureToAction window = new();
+
+            _ = window.ShowDialog();
         }
 
         #endregion

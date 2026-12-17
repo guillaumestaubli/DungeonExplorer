@@ -5,6 +5,7 @@ using SFML.Graphics;
 using SFML.System;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
@@ -349,7 +350,7 @@ namespace GameLib.Entities
         public void AddTexture(Entities.Action action, PlayerTexture texture)
         {
             if (_textures.ContainsKey(action))
-                _textures[_action] = texture;
+                _textures[action] = texture;
             else
                 _textures.Add(action, texture);
         }

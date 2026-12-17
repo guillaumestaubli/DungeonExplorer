@@ -1,0 +1,66 @@
+﻿<Window x:Class="GameEditor.Windows.Player.WindowBindPlayerTextureToAction"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:GameEditor.Windows.Player"
+        mc:Ignorable="d"
+        Title="DungeonExplorer - GameEditor - BindPlayerTextureToAction" 
+        Height="450" 
+        Width="800"
+        ThemeMode="Dark">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+
+        <Label Content="Bind Player Texture To Action"
+               Grid.Row="0"
+               HorizontalAlignment="Left"
+               VerticalAlignment="Center"
+               FontSize="36"
+               FontWeight="Bold"
+               Margin="10"/>
+
+        <ScrollViewer Grid.Row="1"
+                      Margin="10"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
+
+            <StackPanel Name="StackPanel_List"
+                        Orientation="Vertical">
+
+
+
+            </StackPanel>
+
+        </ScrollViewer>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Name="Btn_Cancel"
+                    Content="Cancel"
+                    Grid.Column="0"
+                    Margin="10"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center" Click="Btn_Cancel_Click"/>
+
+            <Button Name="Btn_Apply"
+                    Content="Apply"
+                    Grid.Column="1"
+                    Margin="10"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center" Click="Btn_Apply_Click"/>
+
+        </Grid>
+
+    </Grid>
+</Window>

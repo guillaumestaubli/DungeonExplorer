@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using GameLib.Core;
@@ -363,6 +364,11 @@ namespace GameLib.World
             return true;
         }
 
+
+        public static void SetPlayerTextureForAction(Entities.Action action, PlayerTexture texture)
+        {
+            _player.AddTexture(action, texture);
+        }
 
         #endregion
 

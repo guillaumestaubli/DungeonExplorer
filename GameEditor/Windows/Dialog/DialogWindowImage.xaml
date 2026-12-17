@@ -1,0 +1,40 @@
+﻿<Window x:Class="GameEditor.Windows.Dialog.DialogWindowImage"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:GameEditor.Windows.Dialog"
+        mc:Ignorable="d"
+        Title="DialogWindowImage" 
+        Height="Auto" 
+        Width="Auto"
+        ThemeMode="Dark">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Label Name="LblMessage"
+               Content="Message"
+               Grid.Row="0"
+               Margin="10,10,10,10"/>
+
+        <Image Name="ImgImage"
+               Grid.Row="1"
+               Margin="10,10,10,10"
+               Width="200"
+               Height="200"
+               VerticalAlignment="Top"
+               HorizontalAlignment="Left"/>
+
+        <Button Name="BtnOk"
+                Content="OK"
+                Grid.Row="2"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Stretch"
+                Margin="10,10,10,10" Click="BtnOk_Click"/>
+
+    </Grid>
+</Window>
