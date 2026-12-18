@@ -246,6 +246,12 @@ namespace GameEditor.Windows.WorldEditor
             }
         }
 
+        private void CenterViewOnPlayer()
+        {
+            _view.Center = World.Player.RenderPosition;
+            _renderArea.SetView(_view);
+        }
+
         /// <summary>
         /// Handle the drag-move action on the world map
         /// </summary>
@@ -342,28 +348,27 @@ namespace GameEditor.Windows.WorldEditor
             if (Keyboard.IsKeyDown(Key.LeftCtrl) || _dragMove_Running)
                 return;
 
-            if (_currentToolbar is DrawTileToolbar)
+            switch (_currentToolbar.GetType().Name.ToString())
             {
-                DrawSelectedTextureOnClickedTile(e);
-                return;
-            }
+                case nameof(DrawTileToolbar):
+                    DrawSelectedTextureOnClickedTile(e);
+                    break;
 
-            if (_currentToolbar is AddPropToolbar)
-            {
-                DrawSelectedPropOnClickedTile(e);
-                return;
-            }
+                case nameof(AddPropToolbar):
+                    DrawSelectedPropOnClickedTile(e);
+                    break;
 
-            if (_currentToolbar is ViewTileToolbar)
-            {
-                LoadSelectedTileOnTileDetailsToolbar(e);
-                return;
-            }
+                case nameof(ViewTileToolbar):
+                    LoadSelectedTileOnTileDetailsToolbar(e);
+                    break;
 
-            if (_currentToolbar is ViewPropToolbar)
-            {
-                LoadSelectedPropOnPropDetailsToolbar(e);
-                return;
+                case nameof(ViewPropToolbar):
+                    LoadSelectedPropOnPropDetailsToolbar(e);
+                    break;
+
+                case nameof(EditPropToolbar):
+                    LoadSelectedPropOnPropEditToolbar(e);
+                    break;
             }
         }
 
@@ -768,7 +773,7 @@ namespace GameEditor.Windows.WorldEditor
         /// <param name="e">EventArgs of the base event</param>
         private void DrawSelectedTextureOnClickedTile(SFML.Window.MouseButtonEventArgs e)
         {
-            if (_currentToolbar == null)
+            if (_currentToolbar == null || _currentToolbar is not DrawTileToolbar)
                 return;
 
             DrawTileToolbar toolbar = (DrawTileToolbar)_currentToolbar;
@@ -795,7 +800,7 @@ namespace GameEditor.Windows.WorldEditor
         /// <param name="e">EventArgs of the base event</param>
         private void DrawSelectedPropOnClickedTile(SFML.Window.MouseButtonEventArgs e)
         {
-            if (_currentToolbar == null)
+            if (_currentToolbar == null || _currentToolbar is not AddPropToolbar)
                 return;
 
             AddPropToolbar toolbar = (AddPropToolbar)_currentToolbar;
@@ -812,7 +817,7 @@ namespace GameEditor.Windows.WorldEditor
 
         private void LoadSelectedTileOnTileDetailsToolbar(SFML.Window.MouseButtonEventArgs e)
         {
-            if (_currentToolbar == null)
+            if (_currentToolbar == null || _currentToolbar is not ViewTileToolbar)
                 return;
 
             Vector2i gridIndex = World.ConvertWorldCoordsToGridIndex(_renderArea.MapPixelToCoords(e.Position));
@@ -824,7 +829,7 @@ namespace GameEditor.Windows.WorldEditor
 
         private void LoadSelectedPropOnPropDetailsToolbar(SFML.Window.MouseButtonEventArgs e)
         {
-            if (_currentToolbar == null)
+            if (_currentToolbar == null || _currentToolbar is not ViewPropToolbar)
                 return;
 
             Vector2i gridIndex = World.ConvertWorldCoordsToGridIndex(_renderArea.MapPixelToCoords(e.Position));
@@ -837,12 +842,16 @@ namespace GameEditor.Windows.WorldEditor
             ((ViewPropToolbar)_currentToolbar).LoadProp(prop);
         }
 
-        private void CenterViewOnPlayer()
+        private void LoadSelectedPropOnPropEditToolbar(SFML.Window.MouseButtonEventArgs e)
         {
-            _view.Center = World.Player.RenderPosition;
-            _renderArea.SetView(_view);
-        }
+            if (_currentToolbar == null || _currentToolbar is not EditPropToolbar)
+                return;
 
-        
+            Vector2i gridIndex = World.ConvertWorldCoordsToGridIndex(_renderArea.MapPixelToCoords(e.Position));
+
+            Prop? prop = World.GetProp(gridIndex);
+
+            ((EditPropToolbar)_currentToolbar).LoadProp(prop);
+        }
     }
 }

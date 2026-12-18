@@ -51,12 +51,8 @@ namespace GameLib.World
 
         #endregion
 
-        /// <summary>
-        /// Create a new project
-        /// </summary>
-        /// <param name="gridSize"></param>
-        /// <param name="tileRenderSize"></param>
-        /// <returns></returns>
+        #region WORLD_CREATION
+
         public static bool CreateNewWorld(Vector2i gridSize, Vector2f tileRenderSize)
         {
             bool outSuccess = true;
@@ -99,6 +95,10 @@ namespace GameLib.World
 
             return outPlayer;
         }
+
+        #endregion
+
+        #region LOAD_SAVE
 
         /// <summary>
         /// Load a project from a file (.world)
@@ -182,7 +182,26 @@ namespace GameLib.World
 
         }
 
-        #region GAME_EDITOR
+        #endregion
+
+        #region UTILS
+
+        /// <summary>
+        /// Convert screen/world coordinates to grid index for the current level
+        /// </summary>
+        /// <param name="screenCoords"></param>
+        /// <returns></returns>
+        public static Vector2i ConvertWorldCoordsToGridIndex(Vector2f screenCoords)
+        {
+            int x = (int)(screenCoords.X / _levels[_currentLevelIndex].TileRenderSize.X);
+            int y = (int)(screenCoords.Y / _levels[_currentLevelIndex].TileRenderSize.Y);
+
+            return new(x, y);
+        }
+
+        #endregion
+
+        #region TEXTURES
 
         public static void AddTileTextureFile(string file, TileType type)
         {
@@ -254,19 +273,9 @@ namespace GameLib.World
             _texturesPlayerFiles = _texturesPlayerFiles.Where(x => x != jsonFile).ToList();
         }
 
+        #endregion
 
-        /// <summary>
-        /// Convert screen/world coordinates to grid index for the current level
-        /// </summary>
-        /// <param name="screenCoords"></param>
-        /// <returns></returns>
-        public static Vector2i ConvertWorldCoordsToGridIndex(Vector2f screenCoords)
-        {
-            int x = (int)(screenCoords.X / _levels[_currentLevelIndex].TileRenderSize.X);
-            int y = (int)(screenCoords.Y / _levels[_currentLevelIndex].TileRenderSize.Y);
-
-            return new(x, y);
-        }
+        #region TILES
 
         /// <summary>
         /// Get a tile from the current level from grid coordinates
@@ -304,6 +313,10 @@ namespace GameLib.World
             _levels[_currentLevelIndex] = level;
         }
 
+        #endregion
+
+        #region PROPS
+
         /// <summary>
         /// Add a Prop in the current level
         /// </summary>
@@ -317,6 +330,11 @@ namespace GameLib.World
             _levels[_currentLevelIndex] = level;
         }
 
+        /// <summary>
+        /// Get the prop located at the specified index on the world grid
+        /// </summary>
+        /// <param name="gridIndex"></param>
+        /// <returns>null if no prop is found</returns>
         public static Prop? GetProp(Vector2i gridIndex)
         {
             foreach (Prop prop in _levels[_currentLevelIndex].Props)
@@ -328,6 +346,11 @@ namespace GameLib.World
             return null;
         }
 
+        /// <summary>
+        /// Get the props located at the specified index on the world grid
+        /// </summary>
+        /// <param name="gridIndex"></param>
+        /// <returns>Empty list if no props were found</returns>
         public static List<Prop> GetProps(Vector2i gridIndex)
         {
             List<Prop> props = [];
@@ -341,6 +364,26 @@ namespace GameLib.World
             return props;
         }
 
+        /// <summary>
+        /// Delete the specified prop from the current level
+        /// </summary>
+        /// <param name="prop">Prop to delete</param>
+        public static void DeleteProp(Prop prop)
+        {
+            Level level = _levels[_currentLevelIndex];
+
+            // remove the prop from the list in the current level
+            level.Props = level.Props.Where(x => x.Id != prop.Id).ToList();
+
+            // update the level
+            _levels[_currentLevelIndex] = level;
+
+            Logger.Info("World.DeleteProp", $"Deleted prop {prop.Id} from level {level.Name}");
+        }
+
+        #endregion
+
+        #region PLAYER
 
         public static bool SetPlayerSpawnTile(Vector2i gridIndex)
         {
@@ -364,77 +407,9 @@ namespace GameLib.World
             return true;
         }
 
-
         public static void SetPlayerTextureForAction(Entities.Action action, PlayerTexture texture)
         {
             _player.AddTexture(action, texture);
-        }
-
-        #endregion
-
-        #region RENDERING
-
-        /// <summary>
-        /// Update the drawables of the game needed to draw the frame on the screen
-        /// </summary>
-        /// <param name="elapsedMs"></param>
-        public static void RenderFrame(long elapsedMs)
-        {
-            _player.UpdateDrawables(elapsedMs);
-        }
-
-        #endregion
-
-
-        /// <summary>
-        /// Handle the player movements based on the keyboard inputs
-        /// </summary>
-        public static void MovePlayer()
-        {
-            bool northPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveNorth);
-            bool southPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveSouth);
-            bool westPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveWest);
-            bool eastPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveEast);
-
-            bool sprintPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveSprint);
-
-            if (!northPressed && !southPressed && !westPressed && !eastPressed)
-            {
-                if (_player.Action != Entities.Action.Idle)
-                    _player.SetAction(Entities.Action.Idle);
-
-                return;
-            }
-
-            float delta = GameLibConfig.Controls.MoveOffsetPerFrame;
-
-            if (sprintPressed)
-                delta *= GameLibConfig.Controls.SprintRatio;
-
-            Vector2f offset = new(0.0f, 0.0f);
-
-            if (northPressed)
-                offset.Y -= delta;
-
-            if (southPressed)
-                offset.Y += delta;
-
-            if (westPressed)
-                offset.X -= delta;
-
-            if (eastPressed)
-                offset.X += delta;
-
-            offset = CollisionHelper.DetectAndCorrectPlayerCollisionsWhenMoving(offset);
-
-            Direction direction = GetGlobalPlayerDirection(offset);
-
-            _player.Move(offset, direction);
-
-            if (sprintPressed)
-                _player.SetAction(Entities.Action.Run);
-            else
-                _player.SetAction(Entities.Action.Walk);
         }
 
         /// <summary>
@@ -499,5 +474,77 @@ namespace GameLib.World
 
             return direction;
         }
+
+        /// <summary>
+        /// Handle the player movements based on the keyboard inputs
+        /// </summary>
+        public static void MovePlayer()
+        {
+            bool northPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveNorth);
+            bool southPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveSouth);
+            bool westPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveWest);
+            bool eastPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveEast);
+
+            bool sprintPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveSprint);
+
+            if (!northPressed && !southPressed && !westPressed && !eastPressed)
+            {
+                if (_player.Action != Entities.Action.Idle)
+                    _player.SetAction(Entities.Action.Idle);
+
+                return;
+            }
+
+            float delta = GameLibConfig.Controls.MoveOffsetPerFrame;
+
+            if (sprintPressed)
+                delta *= GameLibConfig.Controls.SprintRatio;
+
+            Vector2f offset = new(0.0f, 0.0f);
+
+            if (northPressed)
+                offset.Y -= delta;
+
+            if (southPressed)
+                offset.Y += delta;
+
+            if (westPressed)
+                offset.X -= delta;
+
+            if (eastPressed)
+                offset.X += delta;
+
+            offset = CollisionHelper.DetectAndCorrectPlayerCollisionsWhenMoving(offset);
+
+            Direction direction = GetGlobalPlayerDirection(offset);
+
+            _player.Move(offset, direction);
+
+            if (sprintPressed)
+                _player.SetAction(Entities.Action.Run);
+            else
+                _player.SetAction(Entities.Action.Walk);
+        }
+
+        #endregion
+
+        #region ENTITIES
+
+
+
+        #endregion
+
+        #region RENDERING
+
+        /// <summary>
+        /// Update the drawables of the game needed to draw the frame on the screen
+        /// </summary>
+        /// <param name="elapsedMs"></param>
+        public static void RenderFrame(long elapsedMs)
+        {
+            _player.UpdateDrawables(elapsedMs);
+        }
+
+        #endregion
     }
 }
