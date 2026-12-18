@@ -53,6 +53,12 @@ namespace GameLib.World
 
         #region WORLD_CREATION
 
+        /// <summary>
+        /// Create a default new world
+        /// </summary>
+        /// <param name="gridSize">Size of the grid of the first level</param>
+        /// <param name="tileRenderSize">Render size of a tile in px</param>
+        /// <returns></returns>
         public static bool CreateNewWorld(Vector2i gridSize, Vector2f tileRenderSize)
         {
             bool outSuccess = true;
@@ -153,6 +159,10 @@ namespace GameLib.World
             return;
         }
 
+        /// <summary>
+        /// Load the player datas from the .json file in the current project folder
+        /// </summary>
+        /// <returns></returns>
         private static Player LoadPlayer()
         {
             PlayerSave playerSave = FilesManager.LoadPlayerSave();
@@ -385,6 +395,11 @@ namespace GameLib.World
 
         #region PLAYER
 
+        /// <summary>
+        /// Define the spawn point of the player for the current level
+        /// </summary>
+        /// <param name="gridIndex"></param>
+        /// <returns></returns>
         public static bool SetPlayerSpawnTile(Vector2i gridIndex)
         {
             Level level = _levels[_currentLevelIndex];
@@ -407,6 +422,11 @@ namespace GameLib.World
             return true;
         }
 
+        /// <summary>
+        /// Bind a PlayerTexture to an action of the player
+        /// </summary>
+        /// <param name="action"></param>
+        /// <param name="texture"></param>
         public static void SetPlayerTextureForAction(Entities.Action action, PlayerTexture texture)
         {
             _player.AddTexture(action, texture);

@@ -54,8 +54,11 @@ namespace GameLib.World.Props
 
             _texture = texture;
 
-            Vector2f scale = new(_renderSize.X / _texture.Image.Size.X, _renderSize.Y / _texture.Image.Size.Y);
-            //_globalPointsPixelPerfectBorder = _texture.GetGlobalPointsPixelPerfectBorder(_renderPosition, scale);
+            Vector2f scale = new(
+                x: _renderSize.X / _texture.Image.Size.X,
+                y: _renderSize.Y / _texture.Image.Size.Y
+                );
+
             _globalPointsPixelPerfectBorder = PixelPerfectBorderHelper.GetGlobalPointsPixelPerfectBorder(_texture.PointsPixelPerfectBorder, _renderPosition, scale);
 
             _vaProp = CreateVertexArrayProp();
@@ -72,8 +75,11 @@ namespace GameLib.World.Props
             _renderPosition = new(save.RenderPosition_X, save.RenderPosition_Y);
             _texture = RessourcesManager.GetPropTexture(save.TextureName);
 
-            Vector2f scale = new(_renderSize.X / _texture.Image.Size.X, _renderSize.Y / _texture.Image.Size.Y);
-            //_globalPointsPixelPerfectBorder = _texture.GetGlobalPointsPixelPerfectBorder(_renderPosition, scale);
+            Vector2f scale = new(
+               x: _renderSize.X / _texture.Image.Size.X,
+               y: _renderSize.Y / _texture.Image.Size.Y
+               );
+
             _globalPointsPixelPerfectBorder = PixelPerfectBorderHelper.GetGlobalPointsPixelPerfectBorder(_texture.PointsPixelPerfectBorder, _renderPosition, scale);
 
             _vaProp = CreateVertexArrayProp();

@@ -48,7 +48,7 @@ namespace GameLib.World
 
         #endregion
 
-        public Level(int index, Vector2i gridSize, Vector2f tileRenderSize, string name)
+        internal Level(int index, Vector2i gridSize, Vector2f tileRenderSize, string name)
         {
             _id = Guid.NewGuid();
             _index = index;
@@ -94,6 +94,12 @@ namespace GameLib.World
             }
         }
 
+        /// <summary>
+        /// Get the tile at the specified index in the tiles grid
+        /// </summary>
+        /// <param name="gridIndex"></param>
+        /// <returns></returns>
+        /// <exception cref="IndexOutOfRangeException"></exception>
         public Tile GetTile(Vector2i gridIndex)
         {
             if (gridIndex.X < 0 || gridIndex.X >= _gridSize.X || gridIndex.Y < 0 || gridIndex.Y >= _gridSize.Y)
@@ -102,6 +108,11 @@ namespace GameLib.World
             return _tiles[gridIndex.X, gridIndex.Y];
         }
 
+        /// <summary>
+        /// Update the tile at the specified index with the new tile
+        /// </summary>
+        /// <param name="tile"></param>
+        /// <param name="gridIndex"></param>
         public void UpdateTile(Tile tile, Vector2i gridIndex)
         {
             _tiles[gridIndex.X, gridIndex.Y] = tile;

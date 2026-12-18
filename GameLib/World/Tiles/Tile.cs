@@ -60,7 +60,7 @@ namespace GameLib.World.Tiles
 
         #endregion
 
-        public Tile(TileType type, Vector2i gridIndex, Vector2f renderSize)
+        internal Tile(TileType type, Vector2i gridIndex, Vector2f renderSize)
         {
             _id = Guid.NewGuid();
             _type = type;
