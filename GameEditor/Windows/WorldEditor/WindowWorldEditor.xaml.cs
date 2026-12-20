@@ -28,6 +28,7 @@ using GameEditor.Windows.Texture.ViewTexture;
 using GameEditor.Windows.Texture.AddTexture;
 using GameEditor.Windows.Player;
 using GameEditor.Windows.NpcEntity;
+using GameEditor.Windows.Props;
 
 namespace GameEditor.Windows.WorldEditor
 {
@@ -734,6 +735,12 @@ namespace GameEditor.Windows.WorldEditor
             _currentToolbar = new EditPropToolbar();
 
             this.ToolbarContainer.Child = _currentToolbar;
+        }
+
+        private void Btn_ListProps_Click(object sender, RoutedEventArgs e)
+        {
+            WindowPropsList window = new();
+            window.Show();
         }
 
         #endregion

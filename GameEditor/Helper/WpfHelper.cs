@@ -95,19 +95,48 @@ namespace GameEditor.Helper
             return btn;
         }
 
+        /// <summary>
+        /// Create a default combobox with a margin of 5px
+        /// </summary>
+        /// <param name="row"></param>
+        /// <param name="col"></param>
+        /// <param name="fitCell"></param>
+        /// <returns></returns>
         public static ComboBox CreateComboBox(int row = 0, int col = 0, bool fitCell = false)
         {
             ComboBox comboBox = new()
             {
                 Margin = new(5, 5, 5, 5),
                 VerticalAlignment = fitCell ? VerticalAlignment.Stretch : VerticalAlignment.Center,
-                HorizontalAlignment = fitCell ? HorizontalAlignment.Stretch : HorizontalAlignment.Center
+                HorizontalAlignment = fitCell ? HorizontalAlignment.Stretch : HorizontalAlignment.Left
             };
 
             Grid.SetColumn(comboBox, col);
             Grid.SetRow(comboBox, row);
 
             return comboBox;
+        }
+
+        /// <summary>
+        /// Create a default textbox with a margin of 5px
+        /// </summary>
+        /// <param name="row"></param>
+        /// <param name="col"></param>
+        /// <param name="fitCell"></param>
+        /// <returns></returns>
+        public static TextBox CreateTextBox(int row, int col, bool fitCell = false)
+        {
+            TextBox textBox = new()
+            {
+                Margin = new(5, 5, 5, 5),
+                VerticalAlignment = fitCell ? VerticalAlignment.Stretch : VerticalAlignment.Center,
+                HorizontalAlignment = fitCell ? HorizontalAlignment.Stretch : HorizontalAlignment.Left
+            };
+
+            Grid.SetColumn(textBox, col);
+            Grid.SetRow(textBox, row);
+
+            return textBox;
         }
     }
 }
