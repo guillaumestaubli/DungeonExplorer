@@ -13,20 +13,21 @@ using System.Reflection;
 using SFML.System;
 using SFML.Graphics;
 
+using GameLib;
 using GameLib.World;
 using GameLib.World.Tiles;
 using GameLib.World.Props;
 using GameLib.Entities;
 
-using GameEditor.Windows.Texture.AddTexture;
 using GameEditor.Windows.WorldEditor.Toolbar.Entity;
 using GameEditor.Windows.WorldEditor.Toolbar.Level;
 using GameEditor.Windows.WorldEditor.Toolbar.Player;
 using GameEditor.Windows.WorldEditor.Toolbar.Prop;
 using GameEditor.Windows.WorldEditor.Toolbar.Tile;
 using GameEditor.Windows.Texture.ViewTexture;
-using GameLib;
+using GameEditor.Windows.Texture.AddTexture;
 using GameEditor.Windows.Player;
+using GameEditor.Windows.NpcEntity;
 
 namespace GameEditor.Windows.WorldEditor
 {
@@ -111,9 +112,12 @@ namespace GameEditor.Windows.WorldEditor
 
             _renderArea.Clear(new SFML.Graphics.Color(100, 100, 100));
 
-            DrawGround(World.CurrentLevel);
-            DrawProps(World.CurrentLevel);
+            Level level = World.CurrentLevel;
+
+            DrawGround(level);
+            DrawProps(level);
             DrawPlayer(World.Player);
+            DrawNpcEntities(level);
 
             _renderArea.Display();
 
@@ -200,6 +204,28 @@ namespace GameEditor.Windows.WorldEditor
             if (_displaySettings.ShowPlayerPixelPerfectHitbox)
                 _renderArea.Draw(player.D_PixelPerfectBounds);
 
+        }
+
+        private void DrawNpcEntities(Level level)
+        {
+            FloatRect viewBounds = new FloatRect(_viewPosition, _view.Size);
+
+            foreach (GameLib.Entities.NpcEntity npc in level.NpcEntities)
+            {
+                FloatRect? intersection = npc.GlobalBounds.FindIntersection(viewBounds);
+
+                if (intersection == null)
+                    continue;
+
+                if (_displaySettings.ShowEntities)
+                    _renderArea.Draw(npc.D_NpcEntity, npc.D_NpcEntity_RenderStates);
+
+                if (_displaySettings.ShowEntitiesRectangleHitbox)
+                    _renderArea.Draw(npc.D_RectBounds);
+
+                if (_displaySettings.ShowEntitiesPixelPerfectHitbox)
+                    _renderArea.Draw(npc.D_PixelPerfectBounds);
+            }
         }
 
         #endregion
@@ -455,6 +481,9 @@ namespace GameEditor.Windows.WorldEditor
                 case "PLAYER":
                     window = new WindowAddPlayerTexture();
                     break;
+                case "NPC":
+                    window = new WindowAddNpcEntityTexture();
+                    break;
                 default:
                     window = null;
                     break;
@@ -485,6 +514,9 @@ namespace GameEditor.Windows.WorldEditor
                     break;
                 case "PLAYER":
                     window = new WindowViewPlayerTextures();
+                    break;
+                case "NPC":
+                    window = new WindowViewNpcEntityTextures();
                     break;
                 default:
                     window = null;
@@ -710,9 +742,9 @@ namespace GameEditor.Windows.WorldEditor
 
         private void Btn_AddEntity_Click(object sender, RoutedEventArgs e)
         {
-            _currentToolbar = new AddEntityToolbar();
+            WindowAddNpcEntity window = new();
 
-            this.ToolbarContainer.Child = _currentToolbar;
+            _ = window.ShowDialog();
         }
 
         private void Btn_InspectEntity_Click(object sender, RoutedEventArgs e)

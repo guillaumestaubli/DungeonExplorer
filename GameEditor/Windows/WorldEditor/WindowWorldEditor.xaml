@@ -61,6 +61,9 @@
                                 <ComboBoxItem Tag="PLAYER"
                                               Content="Player"/>
 
+                                <ComboBoxItem Tag="NPC"
+                                              Content="Npc Entities"/>
+
                             </ComboBox>
 
                             <ComboBox Name="ComboBox_ViewTextures"
@@ -80,6 +83,9 @@
 
                                 <ComboBoxItem Tag="PLAYER"
                                               Content="Player"/>
+
+                                <ComboBoxItem Tag="NPC"
+                                              Content="Npc Entities"/>
 
                             </ComboBox>
 

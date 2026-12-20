@@ -1,4 +1,5 @@
-﻿using GameLib.Files.SaveFiles;
+﻿using GameLib.Entities;
+using GameLib.Files.SaveFiles;
 using GameLib.World.Props;
 using GameLib.World.Tiles;
 using SFML.System;
@@ -20,6 +21,7 @@ namespace GameLib.World
         private Vector2i _playerSpawnTile;
         private Tile[,] _tiles;
         private List<Prop> _props;
+        private List<NpcEntity> _npcEntities;
 
         #endregion
 
@@ -34,6 +36,8 @@ namespace GameLib.World
         public Vector2i PlayerSpawnTile { get { return _playerSpawnTile; } set { _playerSpawnTile = value; } }
         public Tile[,] Tiles { get { return _tiles; } set { _tiles = value; } }
         public List<Prop> Props { get { return _props; } set { _props = value; } }
+        public List<NpcEntity> NpcEntities { get { return _npcEntities; } }
+
         public Vector2f RenderSize
         {
             get
@@ -58,6 +62,7 @@ namespace GameLib.World
             _playerSpawnTile = new(0, 0);
             _tiles = new Tile[gridSize.X, gridSize.Y];
             _props = [];
+            _npcEntities = [];
 
             for (int x = 0; x < gridSize.X; ++x)
             {
@@ -79,6 +84,7 @@ namespace GameLib.World
             _playerSpawnTile = new(save.PlayerSpawnTile_X, save.PlayerSpawnTile_Y);
             _tiles = new Tile[_gridSize.X, _gridSize.Y];
             _props = [];
+            _npcEntities = [];
 
             for (int x = 0; x < _gridSize.X; ++x)
             {
@@ -91,6 +97,23 @@ namespace GameLib.World
             for (int i = 0; i < save.Props.Length; ++i)
             {
                 _props.Add(new(save.Props[i]));
+            }
+
+            for (int i = 0; i < save.NpcEntities.Length; ++i)
+            {
+                _npcEntities.Add(new(save.NpcEntities[i]));
+            }
+        }
+
+        internal void UpdateDrawables(long elapsedMs)
+        {
+            for (int i = 0; i < _npcEntities.Count; ++i)
+            {
+                NpcEntity npc = _npcEntities[i];
+
+                npc.UpdateDrawables(elapsedMs);
+
+                _npcEntities[i] = npc;
             }
         }
 

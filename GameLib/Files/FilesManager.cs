@@ -232,6 +232,7 @@ namespace GameLib.Files
             return ior;
         }
 
+
         public static IOResult CopyPlayerTextureImageInProject(string sourceFileName, out string destFilename)
         {
             FileInfo origin = new FileInfo(sourceFileName);
@@ -296,5 +297,69 @@ namespace GameLib.Files
             return IOResult.OK;
         }
 
+
+        public static IOResult CopyNpcEntityTextureImageInProject(string sourceFileName, out string destFileName)
+        {
+            FileInfo origin = new FileInfo(sourceFileName);
+            destFileName = FilesManagerConfig.PathDirResEntities;
+
+            if (!origin.Exists)
+                return IOResult.DONT_EXISTS;
+
+            DirectoryInfo destDir = new DirectoryInfo(destFileName);
+
+            bool exists = destDir.EnumerateFiles().Where(x => x.Name == origin.Name).Count() > 0;
+
+            if (exists)
+                return IOResult.ALREADY_EXISTS;
+
+            destFileName += "\\";
+            destFileName += sourceFileName.Split('\\').Last();
+
+            IOResult ior = IOHelper.CopyFile(sourceFileName, destFileName);
+
+            return ior;
+        }
+
+        public static IOResult CreateNpcEntityTextureJsonFileInProject(string destFileName, string json)
+        {
+            FileInfo file = new(destFileName);
+
+            if (file.Exists)
+                return IOResult.ALREADY_EXISTS;
+
+            IOResult ior = IOHelper.CreateFile(destFileName);
+
+            if (ior != IOResult.OK)
+                return ior;
+
+            ior = IOHelper.WriteToFile(destFileName, json, false, Encoding.UTF8);
+
+            return ior;
+        }
+
+        public static IOResult LoadNpcEntityTexture(string jsonPath, out NpcEntityTextureSave? save)
+        {
+            save = null;
+
+            FileInfo file = new(jsonPath);
+
+            if (!file.Exists)
+                return IOResult.DONT_EXISTS;
+
+            string content = "";
+
+            IOResult ior = IOHelper.ReadToEnd(jsonPath, out content);
+
+            if (ior != IOResult.OK)
+                return ior;
+
+            save = Newtonsoft.Json.JsonConvert.DeserializeObject<NpcEntityTextureSave?>(content);
+
+            if (save == null)
+                return IOResult.ERROR;
+
+            return IOResult.OK;
+        }
     }
 }

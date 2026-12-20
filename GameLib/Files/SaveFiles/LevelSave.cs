@@ -21,6 +21,7 @@ namespace GameLib.Files.SaveFiles
 
         public TileSave[,] Tiles { get; set; } = new TileSave[0, 0];
         public PropSave[] Props { get; set; } = [];
+        public NpcEntitySave[] NpcEntities { get; set; } = [];
 
         internal LevelSave()
         {
@@ -41,6 +42,7 @@ namespace GameLib.Files.SaveFiles
 
             Tiles = new TileSave[level.GridSize.X, level.GridSize.Y];
             Props = new PropSave[level.Props.Count];
+            NpcEntities = new NpcEntitySave[level.NpcEntities.Count];
 
             // tiles
             for (int x = 0; x < level.GridSize.X; ++x)
@@ -55,6 +57,12 @@ namespace GameLib.Files.SaveFiles
             for (int i = 0; i < level.Props.Count; ++i)
             {
                 Props[i] = new(level.Props[i]);
+            }
+
+            // npc entities
+            for (int i = 0; i < level.NpcEntities.Count; ++i)
+            {
+                NpcEntities[i] = new(level.NpcEntities[i]);
             }
         }
     }

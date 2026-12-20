@@ -23,14 +23,14 @@ namespace GameLib.Ressources
         private static TileTexture _tileTextureNotFound = new(GameLibConfig.Textures.Path_Img_TextureNotFound);
         private static PropTexture _propTextureNotFound = new(GameLibConfig.Textures.Path_Img_TextureNotFound);
         private static PlayerTexture _playerTextureNotFound;
+        private static NpcEntityTexture _npcEntityTextureNotFound;
 
         private static List<TileTexture> _groundTextures = [];
         private static List<TileTexture> _wallTextures = [];
         private static List<TileTexture> _doorTextures = [];
-
         private static List<PropTexture> _propTextures = [];
-
         private static List<PlayerTexture> _playerTextures = [];
+        private static List<NpcEntityTexture> _npcEntityTextures = [];
 
         #region GET_SET
 
@@ -38,20 +38,21 @@ namespace GameLib.Ressources
         public static TileTexture TileTextureNotFound { get { return _tileTextureNotFound; } }
         public static PropTexture PropTextureNotFound { get { return _propTextureNotFound; } }
         public static PlayerTexture PlayerTextureNotFound { get { return _playerTextureNotFound; } }
+        public static NpcEntityTexture NpcEntityTextureNotFound { get { return _npcEntityTextureNotFound; } }
 
         public static List<TileTexture> GroundTextures { get { return _groundTextures; } }
         public static List<TileTexture> WallTextures { get { return _wallTextures; } }
         public static List<TileTexture> DoorTextures { get { return _doorTextures; } }
-
         public static List<PropTexture> PropTextures { get { return _propTextures; } }
-
         public static List<PlayerTexture> PlayerTextures { get { return _playerTextures; } }
+        public static List<NpcEntityTexture> NpcEntityTextures { get { return _npcEntityTextures; } }
 
         #endregion
 
         static RessourcesManager()
         {
             _playerTextureNotFound = CreatePlayerTextureNotFound();
+            _npcEntityTextureNotFound = CreateNpcEntityTextureNotFound();
         }
 
         private static PlayerTexture CreatePlayerTextureNotFound()
@@ -61,6 +62,24 @@ namespace GameLib.Ressources
             Entities.Action action = Entities.Action.None;
 
             PlayerTextureLine[] lines = [
+                new(0, Entities.Direction.North, 1),
+                new(0, Entities.Direction.South, 1),
+                new(0, Entities.Direction.West, 1),
+                new(0, Entities.Direction.East, 1)
+                ];
+
+            int duration = 1000;
+
+            return new(path, action, lines, duration);
+        }
+
+        private static NpcEntityTexture CreateNpcEntityTextureNotFound()
+        {
+            string path = (Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "") + "\\" + GameLibConfig.Textures.Path_Img_TextureNotFound;
+
+            Entities.Action action = Entities.Action.None;
+
+            NpcEntityTextureLine[] lines = [
                 new(0, Entities.Direction.North, 1),
                 new(0, Entities.Direction.South, 1),
                 new(0, Entities.Direction.West, 1),
@@ -85,6 +104,7 @@ namespace GameLib.Ressources
             _doorTextures.Clear();
             _propTextures.Clear();
             _playerTextures.Clear();
+            _npcEntityTextures.Clear();
         }
 
         private static void LoadTextures()
@@ -116,6 +136,23 @@ namespace GameLib.Ressources
                 }
 
                 _playerTextures.Add(new(save));
+            }
+
+            List<string> jsonNpcEntityTexFiles = World.World.TexturesEntitiesFiles.Where(x => x.Split('.').Last() == "json").ToList();
+
+            foreach (string path in jsonNpcEntityTexFiles)
+            {
+                NpcEntityTextureSave? save = null;
+
+                IOResult ior = FilesManager.LoadNpcEntityTexture(path, out save);
+
+                if (ior != IOResult.OK || save == null)
+                {
+                    Logger.Error($"RessourcesManager.LoadTextures", $"Failed to load npcEntity texture with IOResult = {ior}, save == null : {save == null}, path : {path}", null);
+                    continue;
+                }
+
+                _npcEntityTextures.Add(new(save));
             }
 
         }
@@ -185,6 +222,36 @@ namespace GameLib.Ressources
             return true;
         }
 
+        public static bool AddNpcEntityTextureInProject(string sourceFileName, Entities.Action action, NpcEntityTextureLine[] lines, int duration)
+        {
+            string destImgPath = string.Empty;
+
+            IOResult ior = FilesManager.CopyNpcEntityTextureImageInProject(sourceFileName, out destImgPath);
+
+            if (ior != IOResult.OK)
+                return false;
+
+            string destJsonPath = destImgPath.Split('.').First() + ".json";
+
+            NpcEntityTexture texture = new(destImgPath, action, lines, duration);
+
+            NpcEntityTextureSave save = new(texture);
+
+            string json = JsonConvert.SerializeObject(save, Formatting.Indented);
+
+            ior = FilesManager.CreateNpcEntityTextureJsonFileInProject(destJsonPath, json);
+
+            if (ior != IOResult.OK)
+                return false;
+
+            World.World.AddNpcEntityTextureFile(destImgPath, destJsonPath);
+
+            ProjectManager.SaveProject();
+            Init();
+
+            return true;
+        }
+
 
         public static bool DeleteTileTextureFromProject(TileTexture texture, TileType tileType)
         {
@@ -235,6 +302,25 @@ namespace GameLib.Ressources
             return true;
         }
 
+        public static bool DeleteNpcEntityTextureFromProject(NpcEntityTexture texture)
+        {
+            World.World.RemoveNpcEntityTextureFile(texture);
+
+            string imgPath = texture.Path;
+            string jsonPath = imgPath.Split('.').First() + ".json";
+
+            IOResult iorImg = IOHelper.DeleteFile(imgPath);
+            IOResult iorJson = IOHelper.DeleteFile(jsonPath);
+
+            if (iorImg != IOResult.OK || iorJson != IOResult.OK)
+                return false;
+
+            ProjectManager.SaveProject();
+            Init();
+
+            return true;
+        }
+
 
         public static TileTexture GetTileTexture(string name, TileType type)
         {
@@ -268,11 +354,6 @@ namespace GameLib.Ressources
             return texture;
         }
 
-        /// <summary>
-        /// Get all the textures for the specified type
-        /// </summary>
-        /// <param name="type"></param>
-        /// <returns>TileTexture[0] if no textures were found for the specified type</returns>
         public static TileTexture[] GetTileTextures(TileType type)
         {
             switch (type)
@@ -322,9 +403,16 @@ namespace GameLib.Ressources
                 return _playerTextureNotFound;
 
             return texture;
-
-
         }
 
+        public static NpcEntityTexture GetNpcEntityTexture(string name)
+        {
+            NpcEntityTexture? texture = _npcEntityTextures.FirstOrDefault(x => x.Name == name);
+
+            if (texture == null)
+                return _npcEntityTextureNotFound;
+
+            return texture;
+        }
     }
 }

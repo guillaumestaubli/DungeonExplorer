@@ -246,6 +246,12 @@ namespace GameLib.World
             _texturesPlayerFiles.Add(jsonFile);
         }
 
+        public static void AddNpcEntityTextureFile(string imgFile, string jsonFile)
+        {
+            _texturesEntitiesFiles.Add(imgFile);
+            _texturesEntitiesFiles.Add(jsonFile);
+        }
+
 
         public static void RemoveTileTextureFile(TileTexture texture, TileType tileType)
         {
@@ -281,6 +287,15 @@ namespace GameLib.World
 
             _texturesPlayerFiles = _texturesPlayerFiles.Where(x => x != imgFile).ToList();
             _texturesPlayerFiles = _texturesPlayerFiles.Where(x => x != jsonFile).ToList();
+        }
+
+        public static void RemoveNpcEntityTextureFile(NpcEntityTexture texture)
+        {
+            string imgFile = texture.Path;
+            string jsonFile = texture.Path.Split('.').First() + ".json";
+
+            _texturesEntitiesFiles = _texturesEntitiesFiles.Where(x => x != imgFile).ToList();
+            _texturesEntitiesFiles = _texturesEntitiesFiles.Where(x => x != jsonFile).ToList();
         }
 
         #endregion
@@ -550,7 +565,23 @@ namespace GameLib.World
 
         #region ENTITIES
 
+        public static void AddEntity(Guid id, NpcEntityType type, Vector2i gridIndex, Vector2f renderSize, Dictionary<Entities.Action, NpcEntityTexture> texturesByActions)
+        {
+            Tile tile = GetTile(gridIndex);
 
+            NpcEntity npc = new(
+                position: tile.RenderPosition,
+                size: renderSize,
+                type: type,
+                textures: texturesByActions
+                );
+
+            Level level = _levels[_currentLevelIndex];
+
+            level.NpcEntities.Add(npc);
+
+            _levels[_currentLevelIndex] = level;
+        }
 
         #endregion
 
@@ -562,6 +593,10 @@ namespace GameLib.World
         /// <param name="elapsedMs"></param>
         public static void RenderFrame(long elapsedMs)
         {
+            Level level = _levels[_currentLevelIndex];
+            level.UpdateDrawables(elapsedMs);
+            _levels[_currentLevelIndex] = level;
+
             _player.UpdateDrawables(elapsedMs);
         }
 
