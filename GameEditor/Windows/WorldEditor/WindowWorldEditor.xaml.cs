@@ -393,6 +393,10 @@ namespace GameEditor.Windows.WorldEditor
                     LoadSelectedPropOnPropDetailsToolbar(e);
                     break;
 
+                case nameof(ViewEntityToolbar):
+                    LoadSelectedNpcEntityOnNpcEntityDetailsToolbar(e);
+                    break;
+
             }
         }
 
@@ -853,10 +857,25 @@ namespace GameEditor.Windows.WorldEditor
 
             Prop? prop = World.GetProp(gridIndex);
 
-            if (prop == null)
+            if (prop != null)
+                ((ViewPropToolbar)_currentToolbar).LoadProp(prop);
+            else
+                ((ViewPropToolbar)_currentToolbar).ClearProp();
+        }
+
+        private void LoadSelectedNpcEntityOnNpcEntityDetailsToolbar(SFML.Window.MouseButtonEventArgs e)
+        {
+            if (_currentToolbar == null || _currentToolbar is not ViewEntityToolbar)
                 return;
 
-            ((ViewPropToolbar)_currentToolbar).LoadProp(prop);
+            Vector2f screenCoords = _renderArea.MapPixelToCoords(e.Position);
+
+            GameLib.Entities.NpcEntity? npc = World.GetNpcEntity(screenCoords);
+
+            if (npc != null)
+                ((ViewEntityToolbar)_currentToolbar).LoadNpc(npc);
+            else
+                ((ViewEntityToolbar)_currentToolbar).ClearNpc();
         }
 
 

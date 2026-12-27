@@ -52,7 +52,7 @@ namespace GameEditor.Windows.WorldEditor.Toolbar.Prop
             this.Btn_Delete.IsEnabled = true;
         }
 
-        public void ClearCurrentProp()
+        public void ClearProp()
         {
             _currentProp = null;
 
@@ -82,7 +82,7 @@ namespace GameEditor.Windows.WorldEditor.Toolbar.Prop
             {
                 GameLib.World.World.DeleteProp(_currentProp);
 
-                ClearCurrentProp();
+                ClearProp();
             }
         }
     }

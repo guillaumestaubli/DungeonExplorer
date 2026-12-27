@@ -95,6 +95,8 @@ namespace GameLib.Entities
             _texTimer.AutoReset = true;
             _texTimer.Enabled = true;
 
+            InitializeTexTimer();
+
             _vaNpcEntity = GenerateVertexArrayEntity();
 
             NpcEntityTexture texture;
@@ -137,6 +139,8 @@ namespace GameLib.Entities
             _texTimer.Elapsed += OnTexTimerElapsed;
             _texTimer.AutoReset = true;
             _texTimer.Enabled = true;
+
+            InitializeTexTimer();
 
             _vaNpcEntity = GenerateVertexArrayEntity();
 

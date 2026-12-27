@@ -5,8 +5,140 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:GameEditor.Windows.WorldEditor.Toolbar.Entity"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="450"
+             d:DesignWidth="400"
+             d:Background="White">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Label Content="NPC Entity Details"
+               Grid.Row="0"
+               VerticalAlignment="Center"
+               HorizontalAlignment="Left"
+               Margin="10,5,10,5"/>
+
+        <ScrollViewer Grid.Row="1"
+                      Margin="10"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      VerticalAlignment="Stretch"
+                      HorizontalAlignment="Stretch">
+
+            <StackPanel Orientation="Vertical">
+
+                <Grid Grid.Row="1">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Label Content="ID :"
+                           Grid.Row="0"
+                           Grid.Column="0"
+                           Margin="10,5,10,5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"/>
+
+                    <TextBox Name="TxtBox_ID"
+                             Grid.Row="0"
+                             Grid.Column="1"
+                             Margin="10,5,10,5"
+                             IsEnabled="False"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Stretch"/>
+
+                    <Label Content="Type :"
+                           Grid.Row="1"
+                           Grid.Column="0"
+                           Margin="10,5,10,5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"/>
+
+                    <TextBox Name="TxtBox_Type"
+                             Grid.Row="1"
+                             Grid.Column="1"
+                             Margin="10,5,10,5"
+                             IsEnabled="False"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Stretch"/>
+
+                    <Label Content="Render Position :"
+                           Grid.Row="2"
+                           Grid.Column="0"
+                           Margin="10,5,10,5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"/>
+
+                    <TextBox Name="TxtBox_RenderPosition"
+                             Grid.Row="2"
+                             Grid.Column="1"
+                             Margin="10,5,10,5"
+                             IsEnabled="False"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Stretch"/>
+
+                    <Label Content="Render Size :"
+                           Grid.Row="3"
+                           Grid.Column="0"
+                           Margin="10,5,10,5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"/>
+
+                    <TextBox Name="TxtBox_RenderSize"
+                             Grid.Row="3"
+                             Grid.Column="1"
+                             Margin="10,5,10,5"
+                             IsEnabled="False"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Stretch"/>
+
+                    <Label Content="Textures :"
+                           Grid.Row="4"
+                           Grid.Column="0"
+                           Margin="10,5,10,5"
+                           VerticalAlignment="Top"
+                           HorizontalAlignment="Left"/>
+
+                    <StackPanel Name="StackPanel_Textures"
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Margin="10,5,10,5"
+                                Orientation="Vertical">
+                        
+                        
+                        
+                    </StackPanel>
+
+                    <Button Name="Btn_Delete"
+                            Content="Delete"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Margin="10,5,10,5"
+                            Background="Red"
+                            IsEnabled="False"
+                            Click="Btn_Delete_Click"/>
+
+                </Grid>
+
+            </StackPanel>
             
+        </ScrollViewer>
+
+       
+
     </Grid>
 </UserControl>
