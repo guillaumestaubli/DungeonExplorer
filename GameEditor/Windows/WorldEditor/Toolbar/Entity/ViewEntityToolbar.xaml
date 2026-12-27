@@ -124,12 +124,14 @@
                     </StackPanel>
 
                     <Button Name="Btn_Delete"
-                            Content="Delete"
+                            Content="Delete NPC"
                             Grid.Row="5"
                             Grid.Column="1"
-                            Margin="10,5,10,5"
+                            Margin="10,15,10,5"
                             Background="Red"
                             IsEnabled="False"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Stretch"
                             Click="Btn_Delete_Click"/>
 
                 </Grid>
