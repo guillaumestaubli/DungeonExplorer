@@ -393,9 +393,6 @@ namespace GameEditor.Windows.WorldEditor
                     LoadSelectedPropOnPropDetailsToolbar(e);
                     break;
 
-                case nameof(EditPropToolbar):
-                    LoadSelectedPropOnPropEditToolbar(e);
-                    break;
             }
         }
 
@@ -700,18 +697,6 @@ namespace GameEditor.Windows.WorldEditor
             this.ToolbarContainer.Child = _currentToolbar;
         }
 
-        /// <summary>
-        /// Handle the Click event on Btn_EditTile
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void Btn_EditTile_Click(object sender, RoutedEventArgs e)
-        {
-            _currentToolbar = new EditTileToolbar();
-
-            this.ToolbarContainer.Child = _currentToolbar;
-        }
-
         #endregion
 
         #region NAV_TAB_PROPS
@@ -726,13 +711,6 @@ namespace GameEditor.Windows.WorldEditor
         private void Btn_InspectProp_Click(object sender, RoutedEventArgs e)
         {
             _currentToolbar = new ViewPropToolbar();
-
-            this.ToolbarContainer.Child = _currentToolbar;
-        }
-
-        private void Btn_EditProp_Click(object sender, RoutedEventArgs e)
-        {
-            _currentToolbar = new EditPropToolbar();
 
             this.ToolbarContainer.Child = _currentToolbar;
         }
@@ -757,13 +735,6 @@ namespace GameEditor.Windows.WorldEditor
         private void Btn_InspectEntity_Click(object sender, RoutedEventArgs e)
         {
             _currentToolbar = new ViewEntityToolbar();
-
-            this.ToolbarContainer.Child = _currentToolbar;
-        }
-
-        private void Btn_EditEntity_Click(object sender, RoutedEventArgs e)
-        {
-            _currentToolbar = new EditEntityToolbar();
 
             this.ToolbarContainer.Child = _currentToolbar;
         }
@@ -881,16 +852,5 @@ namespace GameEditor.Windows.WorldEditor
             ((ViewPropToolbar)_currentToolbar).LoadProp(prop);
         }
 
-        private void LoadSelectedPropOnPropEditToolbar(SFML.Window.MouseButtonEventArgs e)
-        {
-            if (_currentToolbar == null || _currentToolbar is not EditPropToolbar)
-                return;
-
-            Vector2i gridIndex = World.ConvertWorldCoordsToGridIndex(_renderArea.MapPixelToCoords(e.Position));
-
-            Prop? prop = World.GetProp(gridIndex);
-
-            ((EditPropToolbar)_currentToolbar).LoadProp(prop);
-        }
     }
 }

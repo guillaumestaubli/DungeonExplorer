@@ -26,118 +26,137 @@
                       VerticalAlignment="Stretch"
                       HorizontalAlignment="Stretch">
 
-            <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Vertical"
+                        Name="StackPanel_Details">
 
-                <!-- ID -->
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="2*"/>
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
 
+                    <!-- Prop ID -->
                     <Label Content="ID : "
+                           Grid.Row="0"
                            Grid.Column="0"
                            Margin="10,5,10,5"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Left"/>
 
                     <TextBox Name="TxtBox_ID"
+                             Grid.Row="0"
                              Grid.Column="1"
                              Margin="10,5,10,5"
                              IsEnabled="False"
                              VerticalAlignment="Center"
                              HorizontalAlignment="Stretch"/>
-                </Grid>
 
-                <!-- Grid Index -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="2*"/>
-                    </Grid.ColumnDefinitions>
-
+                    <!-- Grid Index -->
                     <Label Content="Grid Index : "
+                           Grid.Row="1"
                            Grid.Column="0"
                            Margin="10,5,10,5"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Left"/>
 
                     <TextBox Name="TxtBox_GridIndex"
+                             Grid.Row="1"
                              Grid.Column="1"
                              Margin="10,5,10,5"
                              IsEnabled="False"
                              VerticalAlignment="Center"
                              HorizontalAlignment="Stretch"/>
-                </Grid>
 
-                <!-- Render Size -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="2*"/>
-                    </Grid.ColumnDefinitions>
-
+                    <!-- Render Size -->
                     <Label Content="Render Size : "
+                           Grid.Row="2"
                            Grid.Column="0"
                            Margin="10,5,10,5"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Left"/>
 
                     <TextBox Name="TxtBox_RenderSize"
+                             Grid.Row="2"
                              Grid.Column="1"
                              Margin="10,5,10,5"
                              IsEnabled="False"
                              VerticalAlignment="Center"
                              HorizontalAlignment="Stretch"/>
-                </Grid>
 
-                <!-- ID -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="2*"/>
-                    </Grid.ColumnDefinitions>
-
+                    <!-- Render Position -->
                     <Label Content="Render Position : "
+                           Grid.Row="3"
                            Grid.Column="0"
                            Margin="10,5,10,5"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Left"/>
 
                     <TextBox Name="TxtBox_RenderPosition"
+                             Grid.Row="3"
                              Grid.Column="1"
                              Margin="10,5,10,5"
                              IsEnabled="False"
                              VerticalAlignment="Center"
                              HorizontalAlignment="Stretch"/>
-                </Grid>
 
-                <!-- Texture preview -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="2*"/>
-                    </Grid.ColumnDefinitions>
+                    <!-- Texture name -->
+                    <Label Content="Texture : "
+                           Grid.Row="4"
+                           Grid.Column="0"
+                           Margin="10,5,10,5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"/>
 
+                    <TextBox Name="TxtBox_TextureName"
+                             Grid.Row="4"
+                             Grid.Column="1"
+                             Margin="10,5,10,5"
+                             IsEnabled="False"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Stretch"/>
+
+                    <!-- Texture preview -->
                     <Label Content="Texture Preview : "
+                           Grid.Row="5"
                            Grid.Column="0"
                            Margin="10,5,10,5"
                            VerticalAlignment="Top"
                            HorizontalAlignment="Left"/>
 
                     <Image Name="Img_Texture"
+                           Grid.Row="5"
                            Grid.Column="1"
                            Margin="10,5,10,5"
                            Width="128"
                            Height="128"
                            VerticalAlignment="Top"
                            HorizontalAlignment="Left"/>
+
+                    <!-- Button Delete -->
+                    <Button Name="Btn_Delete"
+                            Grid.Row="6"
+                            Grid.Column="1"
+                            Content="Delete"
+                            Background="Red"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="False"
+                            Click="Btn_Delete_Click"/>
+
                 </Grid>
 
 
-
             </StackPanel>
-            
+
         </ScrollViewer>
     </Grid>
 </UserControl>

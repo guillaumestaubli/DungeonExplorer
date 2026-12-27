@@ -38,8 +38,12 @@ namespace GameEditor.Windows.Dialog
 
                 bitmapImage.EndInit();
 
-                this.ImgImage.Width = bitmapImage.Width;
-                this.ImgImage.Height = bitmapImage.Height;
+                if (bitmapImage.Width > this.ImgImage.Width || bitmapImage.Height > this.ImgImage.Height)
+                {
+                    this.ImgImage.Width = bitmapImage.Width;
+                    this.ImgImage.Height = bitmapImage.Height;
+                }
+
                 this.ImgImage.Source = bitmapImage;
             }
             catch (Exception e)
