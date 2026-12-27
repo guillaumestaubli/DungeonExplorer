@@ -98,7 +98,7 @@ namespace GameEditor.Windows.NpcEntity
             if (steps.Any(x => x == false))
                 return;
 
-            GameLib.World.World.AddEntity(id, type, gridIndex, (Vector2f)renderSize, texturesByActions);
+            GameLib.World.World.AddNpcEntity(id, type, gridIndex, (Vector2f)renderSize, texturesByActions);
 
             this.Close();
         }

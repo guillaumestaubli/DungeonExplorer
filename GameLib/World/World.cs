@@ -350,43 +350,29 @@ namespace GameLib.World
         {
             Level level = _levels[_currentLevelIndex];
 
-            level.Props.Add(prop);
+            level.AddProp(prop);
 
             _levels[_currentLevelIndex] = level;
         }
 
         /// <summary>
-        /// Get the prop located at the specified index on the world grid
+        /// Get the prop located at the specified index on the world grid in the current level
         /// </summary>
         /// <param name="gridIndex"></param>
         /// <returns>null if no prop is found</returns>
         public static Prop? GetProp(Vector2i gridIndex)
         {
-            foreach (Prop prop in _levels[_currentLevelIndex].Props)
-            {
-                if (prop.GridIndex == gridIndex)
-                    return prop;
-            }
-
-            return null;
+            return _levels[_currentLevelIndex].GetProp(gridIndex);
         }
 
         /// <summary>
-        /// Get the props located at the specified index on the world grid
+        /// Get all the props located at the specified index on the world grid in the current level
         /// </summary>
         /// <param name="gridIndex"></param>
         /// <returns>Empty list if no props were found</returns>
         public static List<Prop> GetProps(Vector2i gridIndex)
         {
-            List<Prop> props = [];
-
-            foreach (Prop prop in _levels[_currentLevelIndex].Props)
-            {
-                if (prop.GridIndex == gridIndex)
-                    props.Add(prop);
-            }
-
-            return props;
+            return _levels[_currentLevelIndex].GetProps(gridIndex);
         }
 
         /// <summary>
@@ -397,13 +383,9 @@ namespace GameLib.World
         {
             Level level = _levels[_currentLevelIndex];
 
-            // remove the prop from the list in the current level
-            level.Props = level.Props.Where(x => x.Id != prop.Id).ToList();
+            level.DeleteProp(prop);
 
-            // update the level
             _levels[_currentLevelIndex] = level;
-
-            Logger.Info("World.DeleteProp", $"Deleted prop {prop.Id} from level {level.Name}");
         }
 
         #endregion
@@ -565,7 +547,15 @@ namespace GameLib.World
 
         #region ENTITIES
 
-        public static void AddEntity(Guid id, NpcEntityType type, Vector2i gridIndex, Vector2f renderSize, Dictionary<Entities.Action, NpcEntityTexture> texturesByActions)
+        /// <summary>
+        /// Add an entity in the current level
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="gridIndex"></param>
+        /// <param name="renderSize"></param>
+        /// <param name="texturesByActions"></param>
+        public static void AddNpcEntity(Guid id, NpcEntityType type, Vector2i gridIndex, Vector2f renderSize, Dictionary<Entities.Action, NpcEntityTexture> texturesByActions)
         {
             Tile tile = GetTile(gridIndex);
 
@@ -578,25 +568,45 @@ namespace GameLib.World
 
             Level level = _levels[_currentLevelIndex];
 
-            level.NpcEntities.Add(npc);
+            level.AddNpcEntity(npc);
 
             _levels[_currentLevelIndex] = level;
         }
 
+        /// <summary>
+        /// Get an entity from the current level
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         public static NpcEntity? GetNpcEntity(Guid id)
         {
-            NpcEntity? npc = _levels[_currentLevelIndex].NpcEntities.FirstOrDefault(x => x.ID == id);
-
-            return npc;
+            return _levels[_currentLevelIndex].GetNpcEntity(id);
         }
 
+        /// <summary>
+        /// Get an entity from the current level
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         public static NpcEntity? GetNpcEntity(string id)
         {
-            Guid guid = new(id);
-
-            return GetNpcEntity(guid);
+            return _levels[_currentLevelIndex].GetNpcEntity(id);
         }
 
+        /// <summary>
+        /// Get an entity from the current level
+        /// </summary>
+        /// <param name="screenCoords"></param>
+        /// <returns></returns>
+        public static NpcEntity? GetNpcEntity(Vector2f screenCoords)
+        {
+            return _levels[_currentLevelIndex].GetNpcEntity(screenCoords);
+        }
+
+        /// <summary>
+        /// Delete an entity from the current level
+        /// </summary>
+        /// <param name="npc"></param>
         public static void DeleteNpcEntity(NpcEntity npc)
         {
             Level level = _levels[_currentLevelIndex];

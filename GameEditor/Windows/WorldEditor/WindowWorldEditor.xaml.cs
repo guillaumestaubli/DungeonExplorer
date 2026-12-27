@@ -743,7 +743,7 @@ namespace GameEditor.Windows.WorldEditor
         {
             WindowNpcEntitiesList window = new();
 
-            _ = window.ShowDialog();
+            window.Show();
         }
 
         #endregion
