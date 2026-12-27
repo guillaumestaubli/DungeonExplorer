@@ -5,6 +5,7 @@ using GameLib.World.Tiles;
 using SFML.System;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace GameLib.World
@@ -139,6 +140,11 @@ namespace GameLib.World
         public void UpdateTile(Tile tile, Vector2i gridIndex)
         {
             _tiles[gridIndex.X, gridIndex.Y] = tile;
+        }
+
+        public void DeleteNpcEntity(NpcEntity npc)
+        {
+            _npcEntities = _npcEntities.Where(x => x.ID != npc.ID).ToList();
         }
     }
 }

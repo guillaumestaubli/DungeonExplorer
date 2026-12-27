@@ -739,6 +739,13 @@ namespace GameEditor.Windows.WorldEditor
             this.ToolbarContainer.Child = _currentToolbar;
         }
 
+        private void Btn_EntityList_Click(object sender, RoutedEventArgs e)
+        {
+            WindowNpcEntitiesList window = new();
+
+            _ = window.ShowDialog();
+        }
+
         #endregion
 
         #region NAV_TAB_PLAYER
@@ -851,6 +858,7 @@ namespace GameEditor.Windows.WorldEditor
 
             ((ViewPropToolbar)_currentToolbar).LoadProp(prop);
         }
+
 
     }
 }

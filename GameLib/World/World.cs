@@ -583,6 +583,29 @@ namespace GameLib.World
             _levels[_currentLevelIndex] = level;
         }
 
+        public static NpcEntity? GetNpcEntity(Guid id)
+        {
+            NpcEntity? npc = _levels[_currentLevelIndex].NpcEntities.FirstOrDefault(x => x.ID == id);
+
+            return npc;
+        }
+
+        public static NpcEntity? GetNpcEntity(string id)
+        {
+            Guid guid = new(id);
+
+            return GetNpcEntity(guid);
+        }
+
+        public static void DeleteNpcEntity(NpcEntity npc)
+        {
+            Level level = _levels[_currentLevelIndex];
+
+            level.DeleteNpcEntity(npc);
+
+            _levels[_currentLevelIndex] = level;
+        }
+
         #endregion
 
         #region RENDERING

@@ -24,5 +24,22 @@
                FontWeight="Bold"
                Margin="10"/>
 
+        <ScrollViewer Grid.Row="1"
+              Grid.Column="0"
+              Margin="10"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch">
+
+            <StackPanel Name="StackPanel_List"
+                Orientation="Vertical">
+
+                <!-- Insert grid here with code -->
+
+            </StackPanel>
+
+        </ScrollViewer>
+
     </Grid>
 </Window>
