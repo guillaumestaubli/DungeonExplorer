@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,6 +9,8 @@ namespace GameEditor.Helper
 {
     internal static class WpfHelper
     {
+        #region GRID
+
         /// <summary>
         /// Add a specified number of rows in the specified grid
         /// </summary>
@@ -26,6 +29,21 @@ namespace GameEditor.Helper
 
                 grid.RowDefinitions.Add(rowDef);
             }
+        }
+
+        public static void DeleteRow(ref Grid grid, int rowIndex)
+        {
+            if (rowIndex >= grid.RowDefinitions.Count)
+                return;
+
+            int nCol = grid.ColumnDefinitions.Count;
+
+            for (int col = 0; col < nCol; ++col)
+            {
+                DeleteChildren(ref grid, rowIndex, col);
+            }
+
+            grid.RowDefinitions.RemoveAt(rowIndex);
         }
 
         /// <summary>
@@ -47,6 +65,25 @@ namespace GameEditor.Helper
                 grid.ColumnDefinitions.Add(colDef);
             }
         }
+
+        public static UIElement? GetChildren(ref Grid grid, int row, int col)
+        {
+            UIElement? child = grid.Children.Cast<UIElement?>().FirstOrDefault(x => Grid.GetRow(x) == row && Grid.GetColumn(x) == col);
+
+            return child;
+        }
+
+        public static void DeleteChildren(ref Grid grid, int row, int col)
+        {
+            UIElement? child = GetChildren(ref grid, row, col);
+
+            if (child == null)
+                return;
+
+            grid.Children.Remove(child);
+        }
+
+        #endregion
 
         /// <summary>
         /// Create a default label with a margin of 5px

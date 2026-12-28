@@ -1,4 +1,5 @@
 ﻿using GameEditor.Helper;
+using GameEditor.Windows.NpcEntity;
 using GameLib.Ressources;
 using GameLib.Ressources.Textures;
 using GameLib.World;
@@ -22,7 +23,8 @@ namespace GameEditor.Windows.WorldEditor.Toolbar.Entity
     /// </summary>
     public partial class ViewEntityToolbar : UserControl
     {
-        GameLib.Entities.NpcEntity? _currentNpc = null;
+        private GameLib.Entities.NpcEntity? _currentNpc = null;
+        private WindowSetNpcPath? _windowSetNpcPath = null;
 
         public ViewEntityToolbar()
         {
@@ -73,6 +75,7 @@ namespace GameEditor.Windows.WorldEditor.Toolbar.Entity
                 ++row;
             }
 
+            this.Btn_SetPath.IsEnabled = true;
             this.Btn_Delete.IsEnabled = true;
 
             this.StackPanel_Textures.Children.Add(texGrid);
@@ -87,6 +90,7 @@ namespace GameEditor.Windows.WorldEditor.Toolbar.Entity
             this.TxtBox_RenderPosition.Text = string.Empty;
             this.TxtBox_RenderSize.Text = string.Empty;
             this.StackPanel_Textures.Children.Clear();
+            this.Btn_SetPath.IsEnabled = false;
             this.Btn_Delete.IsEnabled = false;
         }
 
@@ -129,6 +133,29 @@ namespace GameEditor.Windows.WorldEditor.Toolbar.Entity
 
                 ClearNpc();
             }
+        }
+
+        private void Btn_SetPath_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender == null || sender is not Button)
+                return;
+
+            if (_currentNpc == null)
+                return;
+
+            if(_windowSetNpcPath == null)
+            {
+                _windowSetNpcPath = new(_currentNpc);
+                _windowSetNpcPath.Closed += WindowSetNpcPath_Closed;
+
+                _windowSetNpcPath.Show();
+            }
+
+        }
+
+        private void WindowSetNpcPath_Closed(object? sender, EventArgs e)
+        {
+            _windowSetNpcPath = null;
         }
     }
 }

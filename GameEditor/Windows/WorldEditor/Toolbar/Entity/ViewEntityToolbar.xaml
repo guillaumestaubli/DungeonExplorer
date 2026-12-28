@@ -123,9 +123,19 @@
                         
                     </StackPanel>
 
+                    <Button Name="Btn_SetPath"
+                            Content="Set Path"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            Margin="10,15,10,5"
+                            IsEnabled="False"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Stretch"
+                            Click="Btn_SetPath_Click"/>
+
                     <Button Name="Btn_Delete"
                             Content="Delete NPC"
-                            Grid.Row="5"
+                            Grid.Row="6"
                             Grid.Column="1"
                             Margin="10,15,10,5"
                             Background="Red"

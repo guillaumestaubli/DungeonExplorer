@@ -19,4 +19,13 @@ namespace GameLib.Entities
         Hurt = 7,
         Death = 8
     }
+
+    public enum PathAction
+    {
+        Idle = 0,
+        Wait = 1,
+        Walk = 2,
+        Run = 3,
+        Rotate = 4
+    }
 }

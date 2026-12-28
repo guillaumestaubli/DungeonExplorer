@@ -1,0 +1,265 @@
+﻿using GameEditor.Helper;
+using GameLib.Entities;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace GameEditor.Windows.NpcEntity
+{
+    /// <summary>
+    /// Logique d'interaction pour WindowSetNpcPath.xaml
+    /// </summary>
+    public partial class WindowSetNpcPath : Window
+    {
+        private GameLib.Entities.NpcEntity _currentNpc;
+
+        // index | action | descr | details | add before | add after | delete
+        //   0   |    1   |   2   |    3    |     4      |     5     |    6
+        // => nb cols : 7
+        private Grid _grid;
+        private int _col_index = 0, _col_action = 1, _col_descr = 2, _col_details = 3, _col_add_b = 4, _col_add_a = 5, _col_del = 6;
+        private List<UIElement?[]> _gridControls = [];
+
+        public WindowSetNpcPath(GameLib.Entities.NpcEntity npc)
+        {
+            InitializeComponent();
+
+            _grid = new();
+
+            _currentNpc = npc;
+
+            this.TxtBox_Id.Text = _currentNpc.ID.ToString();
+            this.TxtBox_Type.Text = _currentNpc.Type.ToString();
+            this.TxtBox_RenderPosition.Text = $"{_currentNpc.RenderPosition.X};{_currentNpc.RenderPosition.Y}";
+            this.TxtBox_RenderSize.Text = $"{_currentNpc.RenderSize.X};{_currentNpc.RenderSize.Y}";
+
+            _gridControls.Add(CreateHeaderLine());
+            _gridControls.Add(CreateEmptyGridLine());
+
+            RefreshGrid();
+        }
+
+        private void RefreshGrid()
+        {
+            _grid.Children.Clear();
+            this.StackPanel_PathDescriptionLines.Children.Clear();
+
+            _grid = new();
+            WpfHelper.AddColumns(ref _grid, 7, GridUnitType.Star, 1);
+            WpfHelper.AddRows(ref _grid, _gridControls.Count);
+
+            int row = 0;
+
+            foreach (UIElement?[] line in _gridControls)
+            {
+                for (int col = 0; col < 7; ++col)
+                {
+                    UIElement? control = line[col];
+
+                    if (control == null)
+                        continue;
+
+                    Grid.SetColumn(control, col);
+                    Grid.SetRow(control, row);
+
+                    // update the line index textbox
+                    if (col == _col_index && control is TextBox)
+                    {
+                        ((TextBox)control).Text = row.ToString();
+                    }
+
+                    // update the tag of the delete button
+                    if(col == _col_del && control is Button)
+                    {
+                        ((Button)control).Tag = row;
+                    }
+
+                    _grid.Children.Add(control);
+                }
+
+                ++row;
+            }
+
+            this.StackPanel_PathDescriptionLines.Children.Add(_grid);
+        }
+
+        private UIElement?[] CreateHeaderLine()
+        {
+            UIElement?[] controls =
+            [
+                WpfHelper.CreateLabel("Line Index", 0, _col_index),
+                WpfHelper.CreateLabel("Action", 0, _col_action),
+                WpfHelper.CreateLabel("Description", 0, _col_descr),
+                WpfHelper.CreateLabel("Details", 0, _col_details),
+                WpfHelper.CreateLabel("Add Before", 0, _col_add_b),
+                WpfHelper.CreateLabel("Add After", 0, _col_add_a),
+                WpfHelper.CreateLabel("Delete", 0, _col_del),
+            ];
+
+            return controls;
+        }
+
+        private UIElement?[] CreateEmptyGridLine()
+        {
+            UIElement?[] contols =
+            {
+                CreateTextBoxIndex(),
+                CreateComboBoxActions(),
+                null,
+                null,
+                CreateButtonAddBefore(),
+                CreateButtonAddAfter(),
+                CreateButtonDelete()
+            };
+
+            return contols;
+        }
+
+        private TextBox CreateTextBoxIndex()
+        {
+            TextBox textBox = WpfHelper.CreateTextBox(0, 0, true);
+            textBox.IsEnabled = false;
+
+            return textBox;
+        }
+
+        private ComboBox CreateComboBoxActions()
+        {
+            ComboBox comboBox = WpfHelper.CreateComboBox(0, 0, true);
+
+            foreach (PathAction action in Enum.GetValues<PathAction>())
+            {
+                ComboBoxItem item = new()
+                {
+                    Content = action.ToString(),
+                    Tag = (int)action
+                };
+
+                comboBox.Items.Add(item);
+            }
+
+            return comboBox;
+        }
+
+        private Button CreateButtonAddBefore()
+        {
+            Button btn = WpfHelper.CreateButton("Add Before", 0, 0, true);
+            btn.Click += Btn_AddLineBefore_Clicked;
+
+            return btn;
+        }
+
+        private Button CreateButtonAddAfter()
+        {
+            Button btn = WpfHelper.CreateButton("Add After", 0, 0, true);
+            btn.Click += Btn_AddLineAfter_Clicked;
+
+            return btn;
+        }
+
+        private Button CreateButtonDelete()
+        {
+            Button btn = WpfHelper.CreateButton("Delete", 0, 0, true);
+            btn.Background = Brushes.Red;
+            btn.Click += Btn_DeleteLine_Clicked;
+
+            return btn;
+        }
+
+        private void Btn_AddLineBefore_Clicked(object sender, RoutedEventArgs e)
+        {
+            if (sender == null || sender is not Button)
+                return;
+
+            Button btn = (Button)sender;
+
+            int row = Grid.GetRow(btn);
+
+            List<UIElement?[]> newGrid = [];
+
+            for (int i = 0; i < _gridControls.Count; ++i)
+            {
+                if (i == row) // add the new line before the current line
+                {
+                    newGrid.Add(CreateEmptyGridLine());
+                }
+
+                newGrid.Add(_gridControls[i]);
+            }
+
+            _gridControls = newGrid;
+
+            RefreshGrid();
+        }
+
+        private void Btn_AddLineAfter_Clicked(object sender, RoutedEventArgs e)
+        {
+            if (sender == null || sender is not Button)
+                return;
+
+            Button btn = (Button)sender;
+
+            int row = Grid.GetRow(btn);
+
+            List<UIElement?[]> newGrid = [];
+
+            for (int i = 0; i < _gridControls.Count; ++i)
+            {
+                newGrid.Add(_gridControls[i]);
+
+                if (i == row) // add the new line after the current line
+                {
+                    newGrid.Add(CreateEmptyGridLine());
+                }
+            }
+
+            _gridControls = newGrid;
+
+            RefreshGrid();
+        }
+
+        private void Btn_DeleteLine_Clicked(object sender, RoutedEventArgs e)
+        {
+            if (sender == null || sender is not Button)
+                return;
+
+            Button btn = (Button)sender;
+
+            int row = 0;
+
+            if (!int.TryParse(btn.Tag.ToString(), out row))
+                return;
+
+            List<UIElement?[]> newGrid = [];
+
+            for(int i = 0; i < _gridControls.Count; ++i)
+            {
+                if (row != i)
+                    newGrid.Add(_gridControls[i]);
+            }
+
+            _gridControls = newGrid;
+
+            if (_gridControls.Count == 1)
+                _gridControls.Add(CreateEmptyGridLine());
+
+            RefreshGrid();
+        }
+
+
+        private void Btn_Validate_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+    }
+}

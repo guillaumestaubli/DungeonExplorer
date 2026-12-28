@@ -543,6 +543,13 @@ namespace GameLib.World
                 _player.SetAction(Entities.Action.Walk);
         }
 
+
+
+        public static void TriggerPlayerAttack()
+        {
+
+        }
+
         #endregion
 
         #region ENTITIES
