@@ -1,5 +1,6 @@
 ﻿using GameEditor.Helper;
 using GameLib.Entities;
+using SFML.System;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -37,9 +38,12 @@ namespace GameEditor.Windows.NpcEntity
 
             _currentNpc = npc;
 
+            Vector2i gridIndex = GameLib.World.World.ConvertWorldCoordsToGridIndex(_currentNpc.RenderPosition);
+
             this.TxtBox_Id.Text = _currentNpc.ID.ToString();
             this.TxtBox_Type.Text = _currentNpc.Type.ToString();
             this.TxtBox_RenderPosition.Text = $"{_currentNpc.RenderPosition.X};{_currentNpc.RenderPosition.Y}";
+            this.TxtBox_GridIndex.Text = $"{gridIndex.X};{gridIndex.Y}";
             this.TxtBox_RenderSize.Text = $"{_currentNpc.RenderSize.X};{_currentNpc.RenderSize.Y}";
 
             _gridControls.Add(CreateHeaderLine());
@@ -76,9 +80,8 @@ namespace GameEditor.Windows.NpcEntity
                     {
                         ((TextBox)control).Text = row.ToString();
                     }
-
                     // update the tag of the delete button
-                    if(col == _col_del && control is Button)
+                    else if (col == _col_del && control is Button)
                     {
                         ((Button)control).Tag = row;
                     }
@@ -135,6 +138,7 @@ namespace GameEditor.Windows.NpcEntity
         private ComboBox CreateComboBoxActions()
         {
             ComboBox comboBox = WpfHelper.CreateComboBox(0, 0, true);
+            comboBox.SelectionChanged += ComboBox_Action_SelectionChanged;
 
             foreach (PathAction action in Enum.GetValues<PathAction>())
             {
@@ -241,7 +245,7 @@ namespace GameEditor.Windows.NpcEntity
 
             List<UIElement?[]> newGrid = [];
 
-            for(int i = 0; i < _gridControls.Count; ++i)
+            for (int i = 0; i < _gridControls.Count; ++i)
             {
                 if (row != i)
                     newGrid.Add(_gridControls[i]);
@@ -254,6 +258,86 @@ namespace GameEditor.Windows.NpcEntity
 
             RefreshGrid();
         }
+
+        private void ComboBox_Action_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender == null || sender is not ComboBox)
+                return;
+
+            ComboBox comboBox = (ComboBox)sender;
+
+            int row = Grid.GetRow(comboBox);
+            int col = Grid.GetColumn(comboBox);
+
+            ComboBoxItem? item = comboBox.SelectedItem as ComboBoxItem;
+
+            WpfHelper.DeleteChildren(ref _grid, row, _col_descr);
+            WpfHelper.DeleteChildren(ref _grid, row, _col_details);
+
+            _gridControls[row][_col_descr] = null;
+            _gridControls[row][_col_details] = null;
+
+            if (item == null)
+                return;
+
+            PathAction action = (PathAction)item.Tag;
+
+            Label? lbl = WpfHelper.CreateLabel("", row, _col_descr);
+            UIElement? details = null;
+
+            switch (action)
+            {
+                case PathAction.Idle:
+                    lbl = null;
+                    details = null;
+                    break;
+                case PathAction.Wait:
+                    lbl.Content = "Wait time [ms] :";
+                    details = WpfHelper.CreateTextBox(row, _col_details, true);
+                    ((TextBox)details).Text = "0";
+                    break;
+                case PathAction.Walk:
+                case PathAction.Run:
+                    lbl.Content = "Target grid index [x;y] :";
+                    details = WpfHelper.CreateTextBox(row, _col_details, true);
+                    ((TextBox)details).Text = "0;0";
+                    break;
+                case PathAction.Rotate:
+                    lbl.Content = "Target direction : ";
+                    details = WpfHelper.CreateComboBox(row, _col_details, true);
+                    ((ComboBox)details).Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.North.ToString(),
+                        Tag = (int)Direction.North
+                    });
+                    ((ComboBox)details).Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.South.ToString(),
+                        Tag = (int)Direction.South
+                    });
+                    ((ComboBox)details).Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.West.ToString(),
+                        Tag = (int)Direction.West
+                    });
+                    ((ComboBox)details).Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.East.ToString(),
+                        Tag = (int)Direction.East
+                    });
+                    break;
+            }
+
+            _gridControls[row][_col_descr] = lbl;
+            _gridControls[row][_col_details] = details;
+
+            if (lbl != null)
+                _grid.Children.Add(lbl);
+
+            if (details != null)
+                _grid.Children.Add(details);
+        }
+
 
 
         private void Btn_Validate_Click(object sender, RoutedEventArgs e)

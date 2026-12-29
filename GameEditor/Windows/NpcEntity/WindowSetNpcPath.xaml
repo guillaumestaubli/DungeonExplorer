@@ -36,6 +36,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <Label Content="ID :"
@@ -53,9 +54,14 @@
                    Grid.Column="2"
                    Margin="10,5,10,5"/>
 
-            <Label Content="Render Size :"
+            <Label Content="Grid Index :"
                    Grid.Row="0"
                    Grid.Column="3"
+                   Margin="10,5,10,5"/>
+
+            <Label Content="Render Size :"
+                   Grid.Row="0"
+                   Grid.Column="4"
                    Margin="10,5,10,5"/>
 
             <TextBox Name="TxtBox_Id"
@@ -82,9 +88,17 @@
                      VerticalAlignment="Center"
                      HorizontalAlignment="Stretch"/>
 
-            <TextBox Name="TxtBox_RenderSize"
+            <TextBox Name="TxtBox_GridIndex"
                      Grid.Row="1"
                      Grid.Column="3"
+                     Margin="10,5,10,5"
+                     IsEnabled="False"
+                     VerticalAlignment="Center"
+                     HorizontalAlignment="Stretch"/>
+
+            <TextBox Name="TxtBox_RenderSize"
+                     Grid.Row="1"
+                     Grid.Column="4"
                      Margin="10,5,10,5"
                      IsEnabled="False"
                      VerticalAlignment="Center"
@@ -110,11 +124,11 @@
                         Orientation="Vertical"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch">
-                
-                
-                
+
+
+
             </StackPanel>
-            
+
         </ScrollViewer>
 
         <Grid Grid.Row="4">
