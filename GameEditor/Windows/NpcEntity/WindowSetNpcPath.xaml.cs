@@ -13,6 +13,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 
 namespace GameEditor.Windows.NpcEntity
 {
@@ -47,9 +48,44 @@ namespace GameEditor.Windows.NpcEntity
             this.TxtBox_RenderSize.Text = $"{_currentNpc.RenderSize.X};{_currentNpc.RenderSize.Y}";
 
             _gridControls.Add(CreateHeaderLine());
-            _gridControls.Add(CreateEmptyGridLine());
+
+            if (npc.PathSteps.Count == 0)
+                _gridControls.Add(CreateEmptyGridLine());
+            else
+                LoadPathStepsFromCurrentNpc();
 
             RefreshGrid();
+        }
+
+        private void LoadPathStepsFromCurrentNpc()
+        {
+            int index = 0;
+
+            foreach (NpcPathStep step in _currentNpc.PathSteps)
+            {
+                ++index;
+
+                TextBox txtBoxIndex = CreateTextBoxIndex();
+                txtBoxIndex.Text = index.ToString();
+
+                ComboBox comboBoxActions = CreateComboBoxActions();
+                comboBoxActions.SelectionChanged -= ComboBox_Action_SelectionChanged;
+                comboBoxActions.SelectedIndex = (int)step.Action;
+                comboBoxActions.SelectionChanged += ComboBox_Action_SelectionChanged;
+
+                UIElement?[] row =
+                {
+                    txtBoxIndex,
+                    comboBoxActions,
+                    CreateLabelDetailsDescriptionFromSelectedAction(step.Action),
+                    CreateUIElementDetailsFromSelectedAction(step.Action, step),
+                    CreateButtonAddBefore(),
+                    CreateButtonAddAfter(),
+                    CreateButtonDelete()
+                };
+
+                _gridControls.Add(row);
+            }
         }
 
         private void RefreshGrid()
@@ -282,60 +318,81 @@ namespace GameEditor.Windows.NpcEntity
 
             PathAction action = (PathAction)item.Tag;
 
-            Label? lbl = WpfHelper.CreateLabel("", row, _col_descr);
-            UIElement? details = null;
-
-            switch (action)
-            {
-                case PathAction.Idle:
-                    lbl = null;
-                    details = null;
-                    break;
-                case PathAction.Wait:
-                    lbl.Content = "Wait time [ms] :";
-                    details = WpfHelper.CreateTextBox(row, _col_details, true);
-                    ((TextBox)details).Text = "0";
-                    break;
-                case PathAction.Walk:
-                case PathAction.Run:
-                    lbl.Content = "Target grid index [x;y] :";
-                    details = WpfHelper.CreateTextBox(row, _col_details, true);
-                    ((TextBox)details).Text = "0;0";
-                    break;
-                case PathAction.Rotate:
-                    lbl.Content = "Target direction : ";
-                    details = WpfHelper.CreateComboBox(row, _col_details, true);
-                    ((ComboBox)details).Items.Add(new ComboBoxItem()
-                    {
-                        Content = Direction.North.ToString(),
-                        Tag = (int)Direction.North
-                    });
-                    ((ComboBox)details).Items.Add(new ComboBoxItem()
-                    {
-                        Content = Direction.South.ToString(),
-                        Tag = (int)Direction.South
-                    });
-                    ((ComboBox)details).Items.Add(new ComboBoxItem()
-                    {
-                        Content = Direction.West.ToString(),
-                        Tag = (int)Direction.West
-                    });
-                    ((ComboBox)details).Items.Add(new ComboBoxItem()
-                    {
-                        Content = Direction.East.ToString(),
-                        Tag = (int)Direction.East
-                    });
-                    break;
-            }
+            Label lbl = CreateLabelDetailsDescriptionFromSelectedAction(action);
+            UIElement? details = CreateUIElementDetailsFromSelectedAction(action, null);
 
             _gridControls[row][_col_descr] = lbl;
             _gridControls[row][_col_details] = details;
 
-            if (lbl != null)
-                _grid.Children.Add(lbl);
+            RefreshGrid();
+        }
 
-            if (details != null)
-                _grid.Children.Add(details);
+        private Label CreateLabelDetailsDescriptionFromSelectedAction(PathAction action)
+        {
+            Label lbl = WpfHelper.CreateLabel("", 0, _col_descr);
+
+            switch (action)
+            {
+                case PathAction.Wait:
+                    lbl.Content = "Wait time [ms] :";
+                    break;
+                case PathAction.Walk:
+                case PathAction.Run:
+                    lbl.Content = "Target grid index [x;y] :";
+                    break;
+                case PathAction.Rotate:
+                    lbl.Content = "Target direction : ";
+                    break;
+            }
+
+            return lbl;
+        }
+
+        private UIElement? CreateUIElementDetailsFromSelectedAction(PathAction action, NpcPathStep? step = null)
+        {
+            TextBox txtBox = WpfHelper.CreateTextBox(0, _col_details, true);
+            ComboBox comboBox = WpfHelper.CreateComboBox(0, _col_details, true);
+
+            switch (action)
+            {
+                case PathAction.Wait:
+                    if (step != null && step.WaitTimeMs != null)
+                        txtBox.Text = step.WaitTimeMs.ToString();
+                    return txtBox;
+                case PathAction.Walk:
+                case PathAction.Run:
+                    if (step != null && step.TargetGridIndex != null)
+                        txtBox.Text = $"{step.TargetGridIndex.Value.X};{step.TargetGridIndex.Value.Y}";
+                    return txtBox;
+                case PathAction.Rotate:
+                    comboBox.Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.North.ToString(),
+                        Tag = (int)Direction.North,
+                        IsSelected = step != null && step.TargetDirection != null && step.TargetDirection == Direction.North
+                    });
+                    comboBox.Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.South.ToString(),
+                        Tag = (int)Direction.South,
+                        IsSelected = step != null && step.TargetDirection != null && step.TargetDirection == Direction.South
+                    });
+                    comboBox.Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.West.ToString(),
+                        Tag = (int)Direction.West,
+                        IsSelected = step != null && step.TargetDirection != null && step.TargetDirection == Direction.West
+                    });
+                    comboBox.Items.Add(new ComboBoxItem()
+                    {
+                        Content = Direction.East.ToString(),
+                        Tag = (int)Direction.East,
+                        IsSelected = step != null && step.TargetDirection != null && step.TargetDirection == Direction.East
+                    });
+                    return comboBox;
+            }
+
+            return null;
         }
 
         private void Btn_Validate_Click(object sender, RoutedEventArgs e)
