@@ -610,6 +610,11 @@ namespace GameLib.World
             return _levels[_currentLevelIndex].GetNpcEntity(screenCoords);
         }
 
+        public static void UpdateNpcEntity(Guid id, NpcEntity npc)
+        {
+            _levels[_currentLevelIndex].UpdateNpcEntity(id, npc);
+        }
+
         /// <summary>
         /// Delete an entity from the current level
         /// </summary>

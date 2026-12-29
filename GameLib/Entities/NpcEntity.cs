@@ -22,6 +22,8 @@ namespace GameLib.Entities
         private Vector2f _renderPosition;
         private Vector2f _renderSize;
 
+        private List<NpcPathStep> _pathSteps;
+
         private Dictionary<Action, NpcEntityTexture> _textures;
         private Vector2f[] _pixelPerfectBorderPoints = [];
 
@@ -42,6 +44,7 @@ namespace GameLib.Entities
         public Action Action { get { return _action; } }
         public Vector2f RenderPosition { get { return _renderPosition; } }
         public Vector2f RenderSize { get { return _renderSize; } }
+        public List<NpcPathStep> PathSteps { get { return _pathSteps; } set { _pathSteps = value; } }
         public FloatRect GlobalBounds { get { return new(_renderPosition, _renderSize); } }
         public Dictionary<Action, NpcEntityTexture> Textures { get { return _textures; } }
         public Vector2f[] PixelPerfectBorderPoints { get { return _pixelPerfectBorderPoints; } }
@@ -62,6 +65,8 @@ namespace GameLib.Entities
 
             _renderPosition = new(0.0f, 0.0f);
             _renderSize = new(0.0f, 0.0f);
+
+            _pathSteps = [];
 
             _textures = [];
 
@@ -87,6 +92,8 @@ namespace GameLib.Entities
 
             _renderPosition = position;
             _renderSize = size;
+
+            _pathSteps = [];
 
             _textures = textures;
 
@@ -133,6 +140,13 @@ namespace GameLib.Entities
                 NpcEntityTexture npcTex = RessourcesManager.GetNpcEntityTexture(item.Value);
 
                 _textures.Add(action, npcTex);
+            }
+
+            _pathSteps = [];
+
+            foreach (NpcPathStepSave stepSave in save.PathSteps)
+            {
+                _pathSteps.Add(new(stepSave));
             }
 
             _texTimer = new(_texTimerInterval);

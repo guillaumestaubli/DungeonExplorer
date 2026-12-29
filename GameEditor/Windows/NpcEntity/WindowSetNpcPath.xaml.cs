@@ -338,12 +338,176 @@ namespace GameEditor.Windows.NpcEntity
                 _grid.Children.Add(details);
         }
 
-
-
         private void Btn_Validate_Click(object sender, RoutedEventArgs e)
         {
+            if (sender == null || sender is not Button)
+                return;
 
+            List<NpcPathStep> steps;
+
+            if (!GetSteps(out steps))
+                return;
+
+            _currentNpc.PathSteps = steps;
+
+            GameLib.World.World.UpdateNpcEntity(_currentNpc.ID, _currentNpc);
+
+            this.Close();
         }
 
+        private bool GetSteps(out List<NpcPathStep> steps)
+        {
+            steps = [];
+            int lineIndex = -1;
+
+            for (int rowIndex = 1; rowIndex < _gridControls.Count; ++rowIndex)
+            {
+                ++lineIndex;
+
+                UIElement?[] row = _gridControls[rowIndex];
+
+                PathAction action;
+
+                if (!GetStepAction(row, out action))
+                    return false;
+
+                NpcPathStep step = new(lineIndex, action);
+
+                float? waitTimeMs = null;
+                Vector2i? targetGridIndex = null;
+                Direction? targetDirection = null;
+
+                switch (action)
+                {
+                    case PathAction.Idle:
+                        break;
+                    case PathAction.Wait:
+                        if (!GetStepWaitTimeMs(row, out waitTimeMs))
+                            return false;
+                        break;
+                    case PathAction.Walk:
+                    case PathAction.Run:
+                        if (!GetStepTargetGridIndex(row, out targetGridIndex))
+                            return false;
+                        break;
+                    case PathAction.Rotate:
+                        if (!GetStepTargetDirection(row, out targetDirection))
+                            return false;
+                        break;
+                }
+
+                step.TargetGridIndex = targetGridIndex;
+                step.TargetDirection = targetDirection;
+                step.WaitTimeMs = waitTimeMs;
+
+                steps.Add(step);
+            }
+
+            return true;
+        }
+
+        private bool GetStepAction(UIElement?[] row, out PathAction action)
+        {
+            action = PathAction.Idle;
+
+            ComboBox? comboBoxAction = row[_col_action] as ComboBox;
+
+            if (comboBoxAction == null)
+            {
+                ShowDialogError("GetStepAction : comboBoxAction is null");
+                return false;
+            }
+
+            ComboBoxItem? itemAction = comboBoxAction.SelectedItem as ComboBoxItem;
+
+            if (itemAction == null)
+            {
+                ShowDialogError("GetStepAction : itemAction is null");
+                return false;
+            }
+
+            action = (PathAction)itemAction.Tag;
+            return true;
+        }
+
+        private bool GetStepWaitTimeMs(UIElement?[] row, out float? timeMs)
+        {
+            timeMs = null;
+
+            TextBox? txtBox = row[_col_details] as TextBox;
+
+            if (txtBox == null)
+            {
+                ShowDialogError("GetStepWaitTimeMs : txtBox is null");
+                return false;
+            }
+
+            float parsedTime = 0.0f;
+
+            if (!float.TryParse(txtBox.Text, out parsedTime))
+            {
+                ShowDialogError($"GetStepWaitTimeMs : failed to parse \"{txtBox.Text}\" as float");
+            }
+
+            timeMs = parsedTime;
+            return true;
+        }
+
+        private bool GetStepTargetGridIndex(UIElement?[] row, out Vector2i? targetGridIndex)
+        {
+            targetGridIndex = null;
+
+            TextBox? txtBox = row[_col_details] as TextBox;
+
+            if (txtBox == null)
+            {
+                ShowDialogError("GetStepTargetGridIndex : txtBox is null");
+                return false;
+            }
+
+            Vector2i parsedGridIndex;
+
+            if (!ParsingHelper.TryParse(txtBox.Text, out parsedGridIndex))
+            {
+                ShowDialogError($"GetStepTargetGridIndex : failed to parse \"{txtBox.Text}\" as Vector2i");
+                return false;
+            }
+
+            targetGridIndex = parsedGridIndex;
+            return true;
+        }
+
+        private bool GetStepTargetDirection(UIElement?[] row, out Direction? targetDirection)
+        {
+            targetDirection = null;
+
+            ComboBox? comboBox = row[_col_details] as ComboBox;
+
+            if (comboBox == null)
+            {
+                ShowDialogError("GetStepTargetDirection : comboBox is null");
+                return false;
+            }
+
+            ComboBoxItem? item = comboBox.SelectedItem as ComboBoxItem;
+
+            if (item == null)
+            {
+                ShowDialogError("GetStepTargetDirection : item is null");
+                return false;
+            }
+
+            Direction dir = (Direction)item.Tag;
+
+            targetDirection = dir;
+            return true;
+        }
+
+        private void ShowDialogError(string message)
+        {
+            string caption = "DungeonExplorer - GameEditor - SetNpcPath";
+
+            _ = MessageBox.Show(message, caption, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 }

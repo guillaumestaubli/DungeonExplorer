@@ -1,5 +1,6 @@
 ﻿using GameLib.Entities;
 using GameLib.Ressources.Textures;
+using SFML.System;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -18,6 +19,7 @@ namespace GameLib.Files.SaveFiles
         public float RenderSize_X { get; set; } = 0.0f;
         public float RenderSize_Y { get; set; } = 0.0f;
         public Dictionary<Entities.Action, string> Textures { get; set; } = [];
+        public List<NpcPathStepSave> PathSteps { get; set; } = [];
 
         internal NpcEntitySave()
         {
@@ -38,6 +40,11 @@ namespace GameLib.Files.SaveFiles
             foreach (KeyValuePair<Entities.Action, NpcEntityTexture> keyVal in entity.Textures)
             {
                 Textures.Add(keyVal.Key, keyVal.Value.Name);
+            }
+
+            foreach (NpcPathStep step in entity.PathSteps)
+            {
+                PathSteps.Add(new(step));
             }
         }
     }
@@ -89,6 +96,36 @@ namespace GameLib.Files.SaveFiles
             this.LineIndex = line.LineIndex;
             this.Direction = line.Direction;
             this.TexturesCount = line.TexturesCount;
+        }
+    }
+
+    public class NpcPathStepSave
+    {
+        public int Index { get; set; } = 0;
+        public PathAction Action { get; set; } = PathAction.Idle;
+        public int? TargetGridIndex_X { get; set; } = null;
+        public int? TargetGridIndex_Y { get; set; } = null;
+        public Direction? TargetDirection { get; set; } = null;
+        public float? WaitTimeMs { get; set; } = null;
+
+        public NpcPathStepSave()
+        {
+
+        }
+
+        public NpcPathStepSave(NpcPathStep step)
+        {
+            this.Index = step.Index;
+            this.Action = step.Action;
+            this.TargetDirection = step.TargetDirection;
+
+            if (step.TargetGridIndex != null)
+            {
+                this.TargetGridIndex_X = step.TargetGridIndex.Value.X;
+                this.TargetGridIndex_Y = step.TargetGridIndex.Value.X;
+            }
+
+            this.WaitTimeMs = step.WaitTimeMs;
         }
     }
 }

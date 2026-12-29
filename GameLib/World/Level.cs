@@ -242,6 +242,22 @@ namespace GameLib.World
             _npcEntities = _npcEntities.Where(x => x.ID != npc.ID).ToList();
         }
 
+        internal void UpdateNpcEntity(Guid id, NpcEntity npc)
+        {
+            int index = 0;
+
+            for (int i = 0; i < _npcEntities.Count; ++i)
+            {
+                if (_npcEntities[i].ID == id)
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            _npcEntities[index] = npc;
+        }
+
         #endregion
 
 
