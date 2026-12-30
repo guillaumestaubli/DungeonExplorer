@@ -1,4 +1,6 @@
-﻿using SFML.Graphics;
+﻿using GameLib.Entities;
+using SFML.Graphics;
+using SFML.System;
 using SFML.Window;
 using System;
 using System.Collections.Generic;
@@ -57,6 +59,29 @@ namespace GameLib
 
             public const float MoveOffsetPerFrame = 2.0f; // [px/frame]
             public const float SprintRatio = 1.75f;
+
+            public static Vector2f GetMoveVector(Direction dir)
+            {
+                Vector2f move = new(0.0f, 0.0f);
+
+                switch (dir)
+                {
+                    case Direction.North:
+                        move.Y = -1.0f * MoveOffsetPerFrame;
+                        break;
+                    case Direction.South:
+                        move.Y = MoveOffsetPerFrame;
+                        break;
+                    case Direction.West:
+                        move.X = -1.0f * MoveOffsetPerFrame;
+                        break;
+                    case Direction.East:
+                        move.X = MoveOffsetPerFrame;
+                        break;
+                }
+
+                return move;
+            }
         }
 
         public static class Collisions

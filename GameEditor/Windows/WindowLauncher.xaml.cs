@@ -27,6 +27,8 @@ namespace GameEditor.Windows
 
         public WindowLauncher()
         {
+            GameLibConfig.Global.IsInEditMode = true;
+
             InitializeComponent();
 
             this.Loaded += WindowLauncher_Loaded;
@@ -38,11 +40,11 @@ namespace GameEditor.Windows
 
             DirectoryInfo directoryInfo = new DirectoryInfo(GameEditorConfig.Path_Base_Projects_Dir);
 
-            foreach(DirectoryInfo subDir in directoryInfo.GetDirectories())
+            foreach (DirectoryInfo subDir in directoryInfo.GetDirectories())
             {
-                foreach(FileInfo file in subDir.GetFiles())
+                foreach (FileInfo file in subDir.GetFiles())
                 {
-                    if(file.Name.Split('.').Last() == "world")
+                    if (file.Name.Split('.').Last() == "world")
                     {
                         _filename = file.FullName;
                         break;
@@ -53,7 +55,7 @@ namespace GameEditor.Windows
                     break;
             }
 
-            if(_filename != null)
+            if (_filename != null)
             {
                 this.TxtBox_FilePath.Text = _filename;
                 this.Btn_LoadWorld.IsEnabled = true;

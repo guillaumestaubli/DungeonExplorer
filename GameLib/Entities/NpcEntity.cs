@@ -6,6 +6,7 @@ using SFML.System;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Timers;
 using static GameLib.GameLibConfig;
@@ -19,10 +20,13 @@ namespace GameLib.Entities
         private Direction _direction;
         private Action _action;
 
+        private Vector2f _spawnRenderPosition;
         private Vector2f _renderPosition;
         private Vector2f _renderSize;
 
         private List<NpcPathStep> _pathSteps;
+        private int _currentPathStep = 0;
+        private long _currentWaitTimeMs = 0;
 
         private Dictionary<Action, NpcEntityTexture> _textures;
         private Vector2f[] _pixelPerfectBorderPoints = [];
@@ -42,9 +46,12 @@ namespace GameLib.Entities
         public NpcEntityType Type { get { return _type; } }
         public Direction Direction { get { return _direction; } }
         public Action Action { get { return _action; } }
+        public Vector2f SpawnRenderPosition { get { return _spawnRenderPosition; } }
         public Vector2f RenderPosition { get { return _renderPosition; } }
         public Vector2f RenderSize { get { return _renderSize; } }
         public List<NpcPathStep> PathSteps { get { return _pathSteps; } set { _pathSteps = value; } }
+        public int CurrentPathStep { get { return _currentPathStep; } set { _currentPathStep = value; } }
+        public long CurrentWaitTimeMs { get { return _currentWaitTimeMs; } set { _currentWaitTimeMs = value; } }
         public FloatRect GlobalBounds { get { return new(_renderPosition, _renderSize); } }
         public Dictionary<Action, NpcEntityTexture> Textures { get { return _textures; } }
         public Vector2f[] PixelPerfectBorderPoints { get { return _pixelPerfectBorderPoints; } }
@@ -63,6 +70,7 @@ namespace GameLib.Entities
             _direction = Direction.None;
             _action = Action.None;
 
+            _spawnRenderPosition = new(0.0f, 0.0f);
             _renderPosition = new(0.0f, 0.0f);
             _renderSize = new(0.0f, 0.0f);
 
@@ -90,6 +98,7 @@ namespace GameLib.Entities
             _direction = Direction.South;
             _action = Action.Idle;
 
+            _spawnRenderPosition = position;
             _renderPosition = position;
             _renderSize = size;
 
@@ -129,7 +138,8 @@ namespace GameLib.Entities
             _direction = Direction.South;
             _action = Entities.Action.Idle;
 
-            _renderPosition = new(save.RenderPosition_X, save.RenderPosition_Y);
+            _spawnRenderPosition = new(save.RenderPosition_X, save.RenderPosition_Y);
+            _renderPosition = _spawnRenderPosition;
             _renderSize = new(save.RenderSize_X, save.RenderSize_Y);
 
             _textures = [];
@@ -222,7 +232,7 @@ namespace GameLib.Entities
         /// Update the drawables of the player
         /// </summary>
         /// <param name="elapsedMs"></param>
-        public void UpdateDrawables(long elapsedMs)
+        internal void UpdateDrawables(long elapsedMs)
         {
             if (!_textures.ContainsKey(_action))
                 return;
@@ -362,6 +372,38 @@ namespace GameLib.Entities
             };
 
             return array;
+        }
+
+        internal void SetAction(Action action)
+        {
+            if (_action == action)
+                return;
+
+            _action = action;
+        }
+
+        internal void SetDirection(Direction dir)
+        {
+            if (_direction == dir)
+                return;
+
+            _direction = dir;
+        }
+
+        internal void Move(Vector2f offset)
+        {
+            if (offset == new Vector2f(0.0f, 0.0f))
+                return;
+
+            _renderPosition += offset;
+        }
+
+        internal void SetRenderPosition(Vector2f renderPosition)
+        {
+            if (_renderPosition == renderPosition)
+                return;
+
+            _renderPosition = renderPosition;
         }
     }
 }

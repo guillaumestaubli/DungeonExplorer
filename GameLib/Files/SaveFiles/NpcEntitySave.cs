@@ -32,8 +32,8 @@ namespace GameLib.Files.SaveFiles
             Type = entity.Type;
             Direction = Direction.South;
             Action = Entities.Action.Idle;
-            RenderPosition_X = entity.RenderPosition.X;
-            RenderPosition_Y = entity.RenderPosition.Y;
+            RenderPosition_X = entity.SpawnRenderPosition.X;
+            RenderPosition_Y = entity.SpawnRenderPosition.Y;
             RenderSize_X = entity.RenderSize.X;
             RenderSize_Y = entity.RenderSize.Y;
 
@@ -103,10 +103,12 @@ namespace GameLib.Files.SaveFiles
     {
         public int Index { get; set; } = 0;
         public PathAction Action { get; set; } = PathAction.Idle;
+        public string Str_Action { get; set; } = string.Empty;
         public int? TargetGridIndex_X { get; set; } = null;
         public int? TargetGridIndex_Y { get; set; } = null;
         public Direction? TargetDirection { get; set; } = null;
-        public float? WaitTimeMs { get; set; } = null;
+        public string Str_TargetDirection { get; set; } = string.Empty;
+        public long? WaitTimeMs { get; set; } = null;
 
         public NpcPathStepSave()
         {
@@ -117,12 +119,14 @@ namespace GameLib.Files.SaveFiles
         {
             this.Index = step.Index;
             this.Action = step.Action;
+            this.Str_Action = step.Action.ToString();
             this.TargetDirection = step.TargetDirection;
+            this.Str_TargetDirection = step.TargetDirection.ToString() ?? string.Empty;
 
             if (step.TargetGridIndex != null)
             {
                 this.TargetGridIndex_X = step.TargetGridIndex.Value.X;
-                this.TargetGridIndex_Y = step.TargetGridIndex.Value.X;
+                this.TargetGridIndex_Y = step.TargetGridIndex.Value.Y;
             }
 
             this.WaitTimeMs = step.WaitTimeMs;

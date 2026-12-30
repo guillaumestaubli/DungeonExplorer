@@ -1,4 +1,5 @@
-﻿using GameLib.Entities;
+﻿using GameLib.Core;
+using GameLib.Entities;
 using GameLib.Files.SaveFiles;
 using GameLib.Logging;
 using GameLib.World.Props;
@@ -113,6 +114,9 @@ namespace GameLib.World
             for (int i = 0; i < _npcEntities.Count; ++i)
             {
                 NpcEntity npc = _npcEntities[i];
+
+                if (GameLibConfig.Global.IsInPlayMode)
+                    npc = NpcPathManager.ProcessPath(npc, elapsedMs);
 
                 npc.UpdateDrawables(elapsedMs);
 

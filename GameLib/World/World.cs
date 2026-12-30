@@ -209,6 +209,14 @@ namespace GameLib.World
             return new(x, y);
         }
 
+        public static Vector2f ConvertGridIndexToWorldCoords(Vector2i gridIndex)
+        {
+            float x = gridIndex.X * _levels[_currentLevelIndex].TileRenderSize.X;
+            float y = gridIndex.Y * _levels[_currentLevelIndex].TileRenderSize.Y;
+
+            return new(x, y);
+        }
+
         #endregion
 
         #region TEXTURES
@@ -531,7 +539,7 @@ namespace GameLib.World
             if (eastPressed)
                 offset.X += delta;
 
-            offset = CollisionHelper.DetectAndCorrectPlayerCollisionsWhenMoving(offset);
+            offset = CollisionManager.DetectAndCorrectPlayerCollisionsWhenMoving(offset);
 
             Direction direction = GetGlobalPlayerDirection(offset);
 

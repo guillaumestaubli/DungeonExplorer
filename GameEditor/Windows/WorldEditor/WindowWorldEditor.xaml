@@ -33,13 +33,15 @@
                             <Button Name="Btn_Save"
                                     Content="Save"
                                     Padding="10,5,10,5"
-                                    Margin="0,0,5,0" 
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_Save_Click"/>
                             
                             <Button Name="Btn_WorldMap"
                                     Content="World Map"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_WorldMap_Click"/>
                             
                             <ComboBox Name="ComboBox_AddTexture"
@@ -88,6 +90,13 @@
                                               Content="Npc Entities"/>
 
                             </ComboBox>
+
+                            <Button Name="Btn_PlayStopGame"
+                                    Content="Play"
+                                    Padding="10,5,10,5"
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Stretch"
+                                    Click="Btn_PlayStopGame_Click"/>
 
                         </StackPanel>
                     </Border>
@@ -139,19 +148,22 @@
                             <Button Name="Btn_InitializeTiles"
                                     Content="Initialize Tiles"
                                     Padding="10,5,10,5"
-                                    Margin="0,0,5,0" 
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_InitializeTiles_Click" />
 
                             <Button Name="Btn_ViewLevel"
                                     Content="Details"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_ViewLevel_Click"/>
 
                             <Button Name="Btn_EditLevel"
                                     Content="Edit"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_EditLevel_Click"/>
 
                         </StackPanel>
@@ -169,12 +181,14 @@
                                     Content="Draw"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_DrawTile_Click"/>
 
                             <Button Name="Btn_InspectTile"
                                     Content="Inspect"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0"
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_InspectTile_Click"/>
 
                         </StackPanel>
@@ -192,18 +206,22 @@
                                     Content="Add"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0"
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_AddProp_Click"/>
 
                             <Button Name="Btn_InspectProp"
                                     Content="Inspect"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0"
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_InspectProp_Click"/>
 
                             <Button Name="Btn_ListProps"
                                     Content="List"
                                     Padding="10,5,10,5"
-                                    Margin="0,0,5,0" Click="Btn_ListProps_Click"/>
+                                    Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
+                                    Click="Btn_ListProps_Click"/>
 
                         </StackPanel>
                     </Border>
@@ -220,18 +238,22 @@
                                     Content="Add"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_AddEntity_Click"/>
 
                             <Button Name="Btn_InspectEntity"
                                     Content="Inspect"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_InspectEntity_Click"/>
 
                             <Button Name="Btn_EntityList"
                                     Content="List"
                                     Padding="10,5,10,5"
-                                    Margin="0,0,5,0" Click="Btn_EntityList_Click"/>
+                                    Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
+                                    Click="Btn_EntityList_Click"/>
 
                         </StackPanel>
                     </Border>
@@ -248,18 +270,14 @@
                                     Content="Inspect"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_ViewPlayer_Click"/>
-
-                            <Button Name="Btn_ControlPlayer"
-                                    Content="Control"
-                                    Padding="10,5,10,5"
-                                    Margin="0,0,5,0" 
-                                    Click="Btn_ControlPlayer_Click"/>
 
                             <Button Name="Btn_BindPlayerTexturesToAction"
                                     Content="Textures / Actions"
                                     Padding="10,5,10,5"
                                     Margin="0,0,5,0" 
+                                    VerticalAlignment="Stretch"
                                     Click="Btn_BindPlayerTexturesToAction_Click"/>
 
                         </StackPanel>

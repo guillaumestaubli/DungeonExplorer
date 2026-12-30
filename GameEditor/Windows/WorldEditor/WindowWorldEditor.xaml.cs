@@ -531,6 +531,33 @@ namespace GameEditor.Windows.WorldEditor
             this.ComboBox_ViewTextures.SelectedIndex = 0;
         }
 
+        private void Btn_PlayStopGame_Click(object sender, RoutedEventArgs e)
+        {
+            Button? btn = sender as Button;
+
+            if (btn == null)
+                return;
+
+            GameLibConfig.Global.IsInPlayMode = !GameLibConfig.Global.IsInPlayMode;
+
+            if (GameLibConfig.Global.IsInPlayMode)
+            {
+                this.Btn_PlayStopGame.Content = "Stop";
+                _playerControl = true;
+
+                _currentToolbar = new ControlPlayerToolbar();
+                this.ToolbarContainer.Child = _currentToolbar;
+                ((ControlPlayerToolbar)_currentToolbar).LoadPlayer(World.Player);
+
+                CenterViewOnPlayer();
+            }
+            else
+            {
+                this.Btn_PlayStopGame.Content = "Play";
+                _playerControl = false;
+            }
+        }
+
         #endregion
 
         #region NAV_TAB_DISPLAY
@@ -756,26 +783,9 @@ namespace GameEditor.Windows.WorldEditor
 
         private void Btn_ViewPlayer_Click(object sender, RoutedEventArgs e)
         {
-
-        }
-
-        private void Btn_EditPlayer_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void Btn_ControlPlayer_Click(object sender, RoutedEventArgs e)
-        {
-            _playerControl = !_playerControl;
-
-            if (!_playerControl)
-                return;
-
             _currentToolbar = new ControlPlayerToolbar();
             this.ToolbarContainer.Child = _currentToolbar;
             ((ControlPlayerToolbar)_currentToolbar).LoadPlayer(World.Player);
-
-            CenterViewOnPlayer();
         }
 
         private void Btn_BindPlayerTexturesToAction_Click(object sender, RoutedEventArgs e)

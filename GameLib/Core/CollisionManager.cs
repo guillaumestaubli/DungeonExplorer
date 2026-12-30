@@ -13,7 +13,7 @@ using GameLib.Entities;
 
 namespace GameLib.Core
 {
-    internal static class CollisionHelper
+    internal static class CollisionManager
     {
         public static Vector2f DetectAndCorrectPlayerCollisionsWhenMoving(Vector2f offset)
         {

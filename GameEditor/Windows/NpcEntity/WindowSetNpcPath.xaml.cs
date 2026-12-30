@@ -430,7 +430,7 @@ namespace GameEditor.Windows.NpcEntity
 
                 NpcPathStep step = new(lineIndex, action);
 
-                float? waitTimeMs = null;
+                long? waitTimeMs = null;
                 Vector2i? targetGridIndex = null;
                 Direction? targetDirection = null;
 
@@ -487,7 +487,7 @@ namespace GameEditor.Windows.NpcEntity
             return true;
         }
 
-        private bool GetStepWaitTimeMs(UIElement?[] row, out float? timeMs)
+        private bool GetStepWaitTimeMs(UIElement?[] row, out long? timeMs)
         {
             timeMs = null;
 
@@ -499,11 +499,11 @@ namespace GameEditor.Windows.NpcEntity
                 return false;
             }
 
-            float parsedTime = 0.0f;
+            long parsedTime = 0;
 
-            if (!float.TryParse(txtBox.Text, out parsedTime))
+            if (!long.TryParse(txtBox.Text, out parsedTime))
             {
-                ShowDialogError($"GetStepWaitTimeMs : failed to parse \"{txtBox.Text}\" as float");
+                ShowDialogError($"GetStepWaitTimeMs : failed to parse \"{txtBox.Text}\" as long");
             }
 
             timeMs = parsedTime;
