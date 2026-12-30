@@ -109,7 +109,7 @@ namespace GameEditor.Windows.WorldEditor
             _renderAreaClockElapsedMs = _renderAreaClock.ElapsedMilliseconds;
             _renderAreaClock.Restart();
 
-            World.RenderFrame(_renderAreaClockElapsedMs);
+            World.UpdateFrame(_renderAreaClockElapsedMs);
 
             _renderArea.Clear(new SFML.Graphics.Color(100, 100, 100));
 

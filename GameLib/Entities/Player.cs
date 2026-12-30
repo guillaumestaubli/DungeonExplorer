@@ -44,6 +44,7 @@ namespace GameLib.Entities
         public Vector2f RenderPosition { get { return _renderPosition; } }
         public Vector2f RenderSize { get { return _renderSize; } }
         public FloatRect GlobalBounds { get { return new(_renderPosition, _renderSize); } }
+        public Vector2f CenterPosition { get { return _renderPosition + new Vector2f(_renderSize.X / 2.0f, RenderSize.Y / 2.0f); } }
         public Dictionary<Action, PlayerTexture> Textures { get { return _textures; } }
         public Vector2f[] PixelPerfectBorderPoints { get { return _pixelPerfectBorderPoints; } }
 

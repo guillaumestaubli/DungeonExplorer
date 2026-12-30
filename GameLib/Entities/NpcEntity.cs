@@ -53,6 +53,7 @@ namespace GameLib.Entities
         public int CurrentPathStep { get { return _currentPathStep; } set { _currentPathStep = value; } }
         public long CurrentWaitTimeMs { get { return _currentWaitTimeMs; } set { _currentWaitTimeMs = value; } }
         public FloatRect GlobalBounds { get { return new(_renderPosition, _renderSize); } }
+        public Vector2f CenterPosition { get { return _renderPosition + new Vector2f(_renderSize.X / 2.0f, RenderSize.Y / 2.0f); } }
         public Dictionary<Action, NpcEntityTexture> Textures { get { return _textures; } }
         public Vector2f[] PixelPerfectBorderPoints { get { return _pixelPerfectBorderPoints; } }
 

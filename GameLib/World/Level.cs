@@ -109,20 +109,20 @@ namespace GameLib.World
             }
         }
 
-        internal void UpdateDrawables(long elapsedMs)
-        {
-            for (int i = 0; i < _npcEntities.Count; ++i)
-            {
-                NpcEntity npc = _npcEntities[i];
+        //internal void UpdateFrame(long elapsedMs)
+        //{
+        //    for (int i = 0; i < _npcEntities.Count; ++i)
+        //    {
+        //        NpcEntity npc = _npcEntities[i];
 
-                if (GameLibConfig.Global.IsInPlayMode)
-                    npc = NpcPathManager.ProcessPath(npc, elapsedMs);
+        //        if (GameLibConfig.Global.IsInPlayMode)
+        //            npc = NpcPathManager.ProcessPath(npc, elapsedMs);
 
-                npc.UpdateDrawables(elapsedMs);
+        //        npc.UpdateDrawables(elapsedMs);
 
-                _npcEntities[i] = npc;
-            }
-        }
+        //        _npcEntities[i] = npc;
+        //    }
+        //}
 
         #region TILE
 

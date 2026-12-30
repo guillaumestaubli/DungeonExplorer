@@ -644,10 +644,22 @@ namespace GameLib.World
         /// Update the drawables of the game needed to draw the frame on the screen
         /// </summary>
         /// <param name="elapsedMs"></param>
-        public static void RenderFrame(long elapsedMs)
+        public static void UpdateFrame(long elapsedMs)
         {
             Level level = _levels[_currentLevelIndex];
-            level.UpdateDrawables(elapsedMs);
+
+            for (int i = 0; i < level.NpcEntities.Count; ++i)
+            {
+                NpcEntity npc = level.NpcEntities[i];
+
+                if (GameLibConfig.Global.IsInPlayMode)
+                    npc = NpcPathManager.ProcessPath(npc, elapsedMs);
+
+                npc.UpdateDrawables(elapsedMs);
+
+                level.NpcEntities[i] = npc;
+            }
+
             _levels[_currentLevelIndex] = level;
 
             _player.UpdateDrawables(elapsedMs);
