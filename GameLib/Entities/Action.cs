@@ -26,6 +26,7 @@ namespace GameLib.Entities
         Wait = 1,
         Walk = 2,
         Run = 3,
-        Rotate = 4
+        Rotate = 4,
+        GoTo = 5
     }
 }

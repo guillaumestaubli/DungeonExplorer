@@ -42,6 +42,11 @@ namespace GameLib.Core
                         npc = ProcessMoveAction(npc, step, elapsedMs);
                         break;
                     }
+                case PathAction.GoTo:
+                    {
+                        npc = ProcessGotoAction(npc, step, elapsedMs);
+                        break;
+                    }
             }
 
             return npc;
@@ -138,6 +143,19 @@ namespace GameLib.Core
             }
 
             return target;
+        }
+
+        private static NpcEntity ProcessGotoAction(NpcEntity npc, NpcPathStep step, long elapsedMs)
+        {
+            if (!step.TargetStepIndex.HasValue)
+            {
+                ++npc.CurrentPathStep;
+                return npc;
+            }
+
+            npc.CurrentPathStep = step.TargetStepIndex.Value;
+
+            return npc;
         }
     }
 }

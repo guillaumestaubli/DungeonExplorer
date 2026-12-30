@@ -15,6 +15,7 @@ namespace GameLib.Entities
         private Vector2i? _targetGridIndex = null;
         private Direction? _targetDirection = null;
         private long? _waitTimeMs = null;
+        private int? _targetStepIndex = null;
 
         public int Index { get { return _index; } }
         public PathAction Action { get { return _action; } }
@@ -22,6 +23,7 @@ namespace GameLib.Entities
         public Vector2i? TargetGridIndex { get { return _targetGridIndex; } set { _targetGridIndex = value; } }
         public Direction? TargetDirection { get { return _targetDirection; } set { _targetDirection = value; } }
         public long? WaitTimeMs { get { return _waitTimeMs; } set { _waitTimeMs = value; } }
+        public int? TargetStepIndex { get { return _targetStepIndex; } set { _targetStepIndex = value; } }
 
         public NpcPathStep(int index, PathAction action)
         {

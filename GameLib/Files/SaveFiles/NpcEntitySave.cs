@@ -109,6 +109,7 @@ namespace GameLib.Files.SaveFiles
         public Direction? TargetDirection { get; set; } = null;
         public string Str_TargetDirection { get; set; } = string.Empty;
         public long? WaitTimeMs { get; set; } = null;
+        public int? TargetStepIndex { get; set; } = null;
 
         public NpcPathStepSave()
         {
@@ -130,6 +131,7 @@ namespace GameLib.Files.SaveFiles
             }
 
             this.WaitTimeMs = step.WaitTimeMs;
+            this.TargetStepIndex = step.TargetStepIndex;
         }
     }
 }

@@ -98,6 +98,7 @@ namespace GameEditor.Windows.NpcEntity
             WpfHelper.AddRows(ref _grid, _gridControls.Count);
 
             int row = 0;
+            int lineIndex = -1;
 
             foreach (UIElement?[] line in _gridControls)
             {
@@ -114,7 +115,7 @@ namespace GameEditor.Windows.NpcEntity
                     // update the line index textbox
                     if (col == _col_index && control is TextBox)
                     {
-                        ((TextBox)control).Text = row.ToString();
+                        ((TextBox)control).Text = lineIndex.ToString();
                     }
                     // update the tag of the delete button
                     else if (col == _col_del && control is Button)
@@ -126,6 +127,7 @@ namespace GameEditor.Windows.NpcEntity
                 }
 
                 ++row;
+                ++lineIndex;
             }
 
             this.StackPanel_PathDescriptionLines.Children.Add(_grid);
@@ -343,6 +345,9 @@ namespace GameEditor.Windows.NpcEntity
                 case PathAction.Rotate:
                     lbl.Content = "Target direction : ";
                     break;
+                case PathAction.GoTo:
+                    lbl.Content = "Line index :";
+                    break;
             }
 
             return lbl;
@@ -390,6 +395,10 @@ namespace GameEditor.Windows.NpcEntity
                         IsSelected = step != null && step.TargetDirection != null && step.TargetDirection == Direction.East
                     });
                     return comboBox;
+                case PathAction.GoTo:
+                    if (step != null && step.TargetStepIndex != null)
+                        txtBox.Text = step.TargetStepIndex.Value.ToString();
+                    return txtBox;
             }
 
             return null;
@@ -433,6 +442,7 @@ namespace GameEditor.Windows.NpcEntity
                 long? waitTimeMs = null;
                 Vector2i? targetGridIndex = null;
                 Direction? targetDirection = null;
+                int? targetStepIndex = null;
 
                 switch (action)
                 {
@@ -451,11 +461,16 @@ namespace GameEditor.Windows.NpcEntity
                         if (!GetStepTargetDirection(row, out targetDirection))
                             return false;
                         break;
+                    case PathAction.GoTo:
+                        if (!GetStepTargetStepIndex(row, out targetStepIndex))
+                            return false;
+                        break;
                 }
 
                 step.TargetGridIndex = targetGridIndex;
                 step.TargetDirection = targetDirection;
                 step.WaitTimeMs = waitTimeMs;
+                step.TargetStepIndex = targetStepIndex;
 
                 steps.Add(step);
             }
@@ -557,6 +572,30 @@ namespace GameEditor.Windows.NpcEntity
             Direction dir = (Direction)item.Tag;
 
             targetDirection = dir;
+            return true;
+        }
+
+        private bool GetStepTargetStepIndex(UIElement?[] row, out int? stepIndex)
+        {
+            stepIndex = null;
+
+            TextBox? txtBox = row[_col_details] as TextBox;
+
+            if (txtBox == null)
+            {
+                ShowDialogError("GetStepTargetStepIndex : txtBox is null");
+                return false;
+            }
+
+            int parsedStepIndex;
+
+            if (!int.TryParse(txtBox.Text, out parsedStepIndex))
+            {
+                ShowDialogError($"GetStepTargetStepIndex : failed to parse \"{txtBox.Text}\" as int");
+                return false;
+            }
+
+            stepIndex = parsedStepIndex;
             return true;
         }
 
