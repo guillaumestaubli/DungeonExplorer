@@ -111,7 +111,7 @@ namespace GameLib.Core
 
         internal static void ProcessAttackAction()
         {
-
+            World.World.Player.TriggerAction_Attack();
         }
 
 

@@ -31,6 +31,8 @@ namespace GameLib.Entities
         private double _texTimerInterval = 200; // [ms]
         private int _texCurrentIndex = 0;
 
+        private Timer? _actionTimer = null;
+
         private VertexArray _vaPlayer;
         private RenderStates _vaPlayerRenderStates;
         private VertexArray _vaRectBounds;
@@ -117,7 +119,7 @@ namespace GameLib.Entities
         /// <summary>
         /// Initialize the timer to update the animation based on the current texture used to draw the player
         /// </summary>
-        private void InitializeTexTimer()
+        private void InitializeTexTimer(bool resetTexCurrentIndex = false)
         {
             if (!_textures.ContainsKey(_action))
             {
@@ -141,6 +143,8 @@ namespace GameLib.Entities
             _texTimer.AutoReset = true;
             _texTimer.Enabled = true;
 
+            if (resetTexCurrentIndex)
+                _texCurrentIndex = 0;
         }
 
         /// <summary>
@@ -153,7 +157,10 @@ namespace GameLib.Entities
             ++_texCurrentIndex;
 
             if (!_textures.ContainsKey(_action))
+            {
+                _texCurrentIndex = 0;
                 return;
+            }
 
             int texCount = _textures[_action].Lines.First(x => x.Direction == _direction).TexturesCount;
 
@@ -338,6 +345,9 @@ namespace GameLib.Entities
             if (action == _action)
                 return;
 
+            if (_actionTimer != null)
+                return;
+
             _action = action;
 
             InitializeTexTimer();
@@ -354,6 +364,78 @@ namespace GameLib.Entities
                 _textures[action] = texture;
             else
                 _textures.Add(action, texture);
+        }
+
+        internal void TriggerAction_Attack()
+        {
+            Action newAction = Action.None;
+
+            switch (_action)
+            {
+                case Action.Idle:
+                    newAction = Action.Attack;
+                    break;
+                case Action.Walk:
+                    newAction = Action.Walk_Attack;
+                    break;
+                case Action.Run:
+                    newAction = Action.Run_Attack;
+                    break;
+                default:
+                    newAction = Action.Attack;
+                    break;
+            }
+
+            if (newAction == _action)
+                return;
+
+            _action = newAction;
+
+            PlayerTexture texture = _textures[_action];
+            PlayerTextureLine line = texture.Lines.First(x => x.Direction == _direction);
+
+            if (_actionTimer != null)
+            {
+                _actionTimer.Stop();
+                _actionTimer.Dispose();
+                _actionTimer = null;
+            }
+
+            _actionTimer = new(texture.AnimationDurationMs)
+            {
+                AutoReset = false,
+                Enabled = true
+            };
+
+            _actionTimer.Elapsed += OnActionTimerElapsed;
+
+            InitializeTexTimer(true);
+        }
+
+        private void OnActionTimerElapsed(object? sender, ElapsedEventArgs e)
+        {
+            if (_actionTimer != null)
+            {
+                _actionTimer.Stop();
+                _actionTimer.Dispose();
+                _actionTimer = null;
+            }
+
+            switch (_action)
+            {
+                case Action.Attack:
+                    _action = Action.Idle;
+                    break;
+                case Action.Walk_Attack:
+                    _action = Action.Walk;
+                    break;
+                case Action.Run_Attack:
+                    _action = Action.Run;
+                    break;
+                default:
+                    _action = Action.Idle;
+                    break;
+            }
         }
     }
 }
