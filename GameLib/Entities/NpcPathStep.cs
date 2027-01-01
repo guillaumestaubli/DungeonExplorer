@@ -43,6 +43,7 @@ namespace GameLib.Entities
 
             _targetDirection = save.TargetDirection;
             _waitTimeMs = save.WaitTimeMs;
+            _targetStepIndex = save.TargetStepIndex;
         }
     }
 
