@@ -51,8 +51,6 @@ namespace GameEditor.Windows.WorldEditor
         private DisplaySettings _displaySettings = new();
         private Control? _currentToolbar = null;
 
-        private bool _playerControl = false;
-
         /// <summary>
         /// Initialize a new instance of the world editor with a world to open
         /// </summary>
@@ -109,124 +107,17 @@ namespace GameEditor.Windows.WorldEditor
             _renderAreaClockElapsedMs = _renderAreaClock.ElapsedMilliseconds;
             _renderAreaClock.Restart();
 
-            World.UpdateFrame(_renderAreaClockElapsedMs);
+            GameLib.Core.GameManager.GenerateFrame(_renderAreaClockElapsedMs);
 
-            _renderArea.Clear(new SFML.Graphics.Color(100, 100, 100));
+            GameLib.Core.GameManager.DisplayFrame(ref _renderArea, new FloatRect(_viewPosition, _view.Size));
 
-            Level level = World.CurrentLevel;
-
-            DrawGround(level);
-            DrawProps(level);
-            DrawPlayer(World.Player);
-            DrawNpcEntities(level);
-
-            _renderArea.Display();
-
-            if (_playerControl && _currentToolbar is ControlPlayerToolbar)
+            if (GameLibConfig.Global.IsInPlayMode && _currentToolbar is ControlPlayerToolbar)
+            {
                 ((ControlPlayerToolbar)_currentToolbar).LoadPlayer(World.Player);
+                CenterViewOnPlayer();
+            }
 
             return;
-        }
-
-        /// <summary>
-        /// Draw only the visible part of the map to increase performances on large maps
-        /// </summary>
-        /// <param name="level">level to draw</param>
-        private void DrawGround(Level level)
-        {
-            FloatRect viewBounds = new FloatRect(_viewPosition, _view.Size);
-
-            for (int x = 0; x < level.GridSize.X; ++x)
-            {
-                for (int y = 0; y < level.GridSize.Y; ++y)
-                {
-                    Tile tile = level.Tiles[x, y];
-
-                    FloatRect? intersection = tile.GlobalBounds.FindIntersection(viewBounds);
-
-                    if (intersection == null)
-                        continue;
-
-                    if (_displaySettings.ShowTileTexture)
-                        _renderArea.Draw(tile.D_Background, tile.BackgroundRenderStates);
-
-                    if (_displaySettings.ShowTileBorder)
-                        _renderArea.Draw(tile.D_Border);
-
-                    if ((tile.Type == TileType.Wall || tile.Type == TileType.Door) && _displaySettings.ShowWallHitbox)
-                        _renderArea.Draw(tile.D_Hitbox);
-
-                    if (_displaySettings.ShowTileIndex)
-                        _renderArea.Draw(tile.D_GridIndex);
-
-                    if (_displaySettings.ShowTileType)
-                        _renderArea.Draw(tile.D_TileType);
-                }
-            }
-        }
-
-        private void DrawProps(Level level)
-        {
-            FloatRect viewBounds = new FloatRect(_viewPosition, _view.Size);
-
-            foreach (Prop prop in level.Props)
-            {
-                FloatRect? intersection = prop.GlobalBounds.FindIntersection(viewBounds);
-
-                if (intersection == null)
-                    continue;
-
-                if (_displaySettings.ShowProps)
-                    _renderArea.Draw(prop.D_Prop, prop.D_Prop_RenderStates);
-
-                if (_displaySettings.ShowPropsRectangleHitbox)
-                    _renderArea.Draw(prop.D_RectBorders);
-
-                if (_displaySettings.ShowPropsPixelPerfectHitbox)
-                    _renderArea.Draw(prop.D_PixelPerfectBorders);
-            }
-        }
-
-        private void DrawPlayer(GameLib.Entities.Player player)
-        {
-            FloatRect viewBounds = new FloatRect(_viewPosition, _view.Size);
-
-            FloatRect? intersection = player.GlobalBounds.FindIntersection(viewBounds);
-
-            if (intersection == null)
-                return;
-
-            if (_displaySettings.ShowPlayer)
-                _renderArea.Draw(player.D_Player, player.D_Player_RenderStates);
-
-            if (_displaySettings.ShowPlayerRectangleHitbox)
-                _renderArea.Draw(player.D_RectBounds);
-
-            if (_displaySettings.ShowPlayerPixelPerfectHitbox)
-                _renderArea.Draw(player.D_PixelPerfectBounds);
-
-        }
-
-        private void DrawNpcEntities(Level level)
-        {
-            FloatRect viewBounds = new FloatRect(_viewPosition, _view.Size);
-
-            foreach (GameLib.Entities.NpcEntity npc in level.NpcEntities)
-            {
-                FloatRect? intersection = npc.GlobalBounds.FindIntersection(viewBounds);
-
-                if (intersection == null)
-                    continue;
-
-                if (_displaySettings.ShowEntities)
-                    _renderArea.Draw(npc.D_NpcEntity, npc.D_NpcEntity_RenderStates);
-
-                if (_displaySettings.ShowEntitiesRectangleHitbox)
-                    _renderArea.Draw(npc.D_RectBounds);
-
-                if (_displaySettings.ShowEntitiesPixelPerfectHitbox)
-                    _renderArea.Draw(npc.D_PixelPerfectBounds);
-            }
         }
 
         #endregion
@@ -265,12 +156,6 @@ namespace GameEditor.Windows.WorldEditor
             bool LMouse_Pressed = SFML.Window.Mouse.IsButtonPressed(SFML.Window.Mouse.Button.Left);
 
             RenderArea_HandleDragMove(LCTRL_Pressed, LMouse_Pressed);
-
-            if (_playerControl)
-            {
-                World.MovePlayer();
-                CenterViewOnPlayer();
-            }
         }
 
         private void CenterViewOnPlayer()
@@ -543,10 +428,10 @@ namespace GameEditor.Windows.WorldEditor
             if (GameLibConfig.Global.IsInPlayMode)
             {
                 this.Btn_PlayStopGame.Content = "Stop";
-                _playerControl = true;
 
                 _currentToolbar = new ControlPlayerToolbar();
                 this.ToolbarContainer.Child = _currentToolbar;
+
                 ((ControlPlayerToolbar)_currentToolbar).LoadPlayer(World.Player);
 
                 CenterViewOnPlayer();
@@ -554,7 +439,6 @@ namespace GameEditor.Windows.WorldEditor
             else
             {
                 this.Btn_PlayStopGame.Content = "Play";
-                _playerControl = false;
             }
         }
 
@@ -591,6 +475,8 @@ namespace GameEditor.Windows.WorldEditor
                 }
 
             }
+
+            UpdateGameLibDisplaySettings();
         }
 
         /// <summary>
@@ -622,6 +508,8 @@ namespace GameEditor.Windows.WorldEditor
                 }
 
             }
+
+            UpdateGameLibDisplaySettings();
         }
 
         /// <summary>
@@ -668,6 +556,29 @@ namespace GameEditor.Windows.WorldEditor
                     itemCounter = 0;
                 }
             }
+        }
+
+        private void UpdateGameLibDisplaySettings()
+        {
+            GameLibConfig.DisplaySettings.ShowTileBorder = _displaySettings.ShowTileBorder;
+            GameLibConfig.DisplaySettings.ShowTileIndex = _displaySettings.ShowTileIndex;
+            GameLibConfig.DisplaySettings.ShowTileType = _displaySettings.ShowTileType;
+            GameLibConfig.DisplaySettings.ShowTileTexture = _displaySettings.ShowTileTexture;
+            GameLibConfig.DisplaySettings.ShowWallHitbox = _displaySettings.ShowWallHitbox;
+
+            GameLibConfig.DisplaySettings.ShowProps = _displaySettings.ShowProps;
+            GameLibConfig.DisplaySettings.ShowPropsRectangleHitbox = _displaySettings.ShowPropsRectangleHitbox;
+            GameLibConfig.DisplaySettings.ShowPropsPixelPerfectHitbox = _displaySettings.ShowPropsPixelPerfectHitbox;
+
+            GameLibConfig.DisplaySettings.ShowEntities = _displaySettings.ShowEntities;
+            GameLibConfig.DisplaySettings.ShowEntitiesRectangleHitbox = _displaySettings.ShowEntitiesRectangleHitbox;
+            GameLibConfig.DisplaySettings.ShowEntitiesPixelPerfectHitbox = _displaySettings.ShowEntitiesPixelPerfectHitbox;
+            GameLibConfig.DisplaySettings.ShowEntitiesPaths = _displaySettings.ShowEntitiesPaths;
+
+            GameLibConfig.DisplaySettings.ShowPlayer = _displaySettings.ShowPlayer;
+            GameLibConfig.DisplaySettings.ShowPlayerRectangleHitbox = _displaySettings.ShowPlayerRectangleHitbox;
+            GameLibConfig.DisplaySettings.ShowPlayerPixelPerfectHitbox = _displaySettings.ShowPlayerPixelPerfectHitbox;
+            GameLibConfig.DisplaySettings.ShowPlayerSpawnPoint = _displaySettings.ShowPlayerSpawnPoint;
         }
 
         #endregion
@@ -798,10 +709,6 @@ namespace GameEditor.Windows.WorldEditor
         #endregion
 
 
-        /// <summary>
-        /// Draw the selected texture on the clicked tile if a texture is selected
-        /// </summary>
-        /// <param name="e">EventArgs of the base event</param>
         private void DrawSelectedTextureOnClickedTile(SFML.Window.MouseButtonEventArgs e)
         {
             if (_currentToolbar == null || _currentToolbar is not DrawTileToolbar)
@@ -825,10 +732,6 @@ namespace GameEditor.Windows.WorldEditor
             World.UpdateTile(tile, gridIndex);
         }
 
-        /// <summary>
-        /// Add the selected prop on the clicked tile if a prop is selected
-        /// </summary>
-        /// <param name="e">EventArgs of the base event</param>
         private void DrawSelectedPropOnClickedTile(SFML.Window.MouseButtonEventArgs e)
         {
             if (_currentToolbar == null || _currentToolbar is not AddPropToolbar)

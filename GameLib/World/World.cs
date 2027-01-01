@@ -308,6 +308,19 @@ namespace GameLib.World
 
         #endregion
 
+        #region LEVEL
+
+        /// <summary>
+        /// Update the current level with the new values
+        /// </summary>
+        /// <param name="level"></param>
+        internal static void UpdateLevel(Level level)
+        {
+            _levels[_currentLevelIndex] = level;
+        }
+
+        #endregion
+
         #region TILES
 
         /// <summary>
@@ -437,127 +450,6 @@ namespace GameLib.World
             _player.AddTexture(action, texture);
         }
 
-        /// <summary>
-        /// Get the global direction depending on the movement
-        /// </summary>
-        /// <param name="offset"></param>
-        /// <returns></returns>
-        private static Direction GetGlobalPlayerDirection(Vector2f offset)
-        {
-            Direction direction = Direction.None;
-
-            if (offset.Y >= 0) // => South
-            {
-                if (offset.X >= 0) // => South East
-                {
-                    if (Math.Abs(offset.Y) >= Math.Abs(offset.X))
-                    {
-                        direction = Direction.South;
-                    }
-                    else
-                    {
-                        direction = Direction.East;
-                    }
-                }
-                else // => South West
-                {
-                    if (Math.Abs(offset.Y) >= Math.Abs(offset.X))
-                    {
-                        direction = Direction.South;
-                    }
-                    else
-                    {
-                        direction = Direction.West;
-                    }
-                }
-            }
-            else // => North
-            {
-                if (offset.X >= 0) // => North East
-                {
-                    if (Math.Abs(offset.Y) >= Math.Abs(offset.X))
-                    {
-                        direction = Direction.North;
-                    }
-                    else
-                    {
-                        direction = Direction.East;
-                    }
-                }
-                else // => North West
-                {
-                    if (Math.Abs(offset.Y) >= Math.Abs(offset.X))
-                    {
-                        direction = Direction.North;
-                    }
-                    else
-                    {
-                        direction = Direction.West;
-                    }
-                }
-            }
-
-            return direction;
-        }
-
-        /// <summary>
-        /// Handle the player movements based on the keyboard inputs
-        /// </summary>
-        public static void MovePlayer()
-        {
-            bool northPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveNorth);
-            bool southPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveSouth);
-            bool westPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveWest);
-            bool eastPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveEast);
-
-            bool sprintPressed = Keyboard.IsKeyPressed(GameLibConfig.Controls.KeyMoveSprint);
-
-            if (!northPressed && !southPressed && !westPressed && !eastPressed)
-            {
-                if (_player.Action != Entities.Action.Idle)
-                    _player.SetAction(Entities.Action.Idle);
-
-                return;
-            }
-
-            float delta = GameLibConfig.Controls.MoveOffsetPerFrame;
-
-            if (sprintPressed)
-                delta *= GameLibConfig.Controls.SprintRatio;
-
-            Vector2f offset = new(0.0f, 0.0f);
-
-            if (northPressed)
-                offset.Y -= delta;
-
-            if (southPressed)
-                offset.Y += delta;
-
-            if (westPressed)
-                offset.X -= delta;
-
-            if (eastPressed)
-                offset.X += delta;
-
-            offset = CollisionManager.DetectAndCorrectPlayerCollisionsWhenMoving(offset);
-
-            Direction direction = GetGlobalPlayerDirection(offset);
-
-            _player.Move(offset, direction);
-
-            if (sprintPressed)
-                _player.SetAction(Entities.Action.Run);
-            else
-                _player.SetAction(Entities.Action.Walk);
-        }
-
-
-
-        public static void TriggerPlayerAttack()
-        {
-
-        }
-
         #endregion
 
         #region ENTITIES
@@ -638,33 +530,5 @@ namespace GameLib.World
 
         #endregion
 
-        #region RENDERING
-
-        /// <summary>
-        /// Update the drawables of the game needed to draw the frame on the screen
-        /// </summary>
-        /// <param name="elapsedMs"></param>
-        public static void UpdateFrame(long elapsedMs)
-        {
-            Level level = _levels[_currentLevelIndex];
-
-            for (int i = 0; i < level.NpcEntities.Count; ++i)
-            {
-                NpcEntity npc = level.NpcEntities[i];
-
-                if (GameLibConfig.Global.IsInPlayMode)
-                    npc = NpcPathManager.ProcessPath(npc, elapsedMs);
-
-                npc.UpdateDrawables(elapsedMs);
-
-                level.NpcEntities[i] = npc;
-            }
-
-            _levels[_currentLevelIndex] = level;
-
-            _player.UpdateDrawables(elapsedMs);
-        }
-
-        #endregion
     }
 }

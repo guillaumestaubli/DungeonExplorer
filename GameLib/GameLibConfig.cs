@@ -57,6 +57,8 @@ namespace GameLib
 
             public const Keyboard.Key KeyMoveSprint = Keyboard.Key.LShift;
 
+            public const Keyboard.Key KeyAttack = Keyboard.Key.Space;
+
             public const float MoveOffsetPerFrame = 2.0f; // [px/frame]
             public const float SprintRatio = 1.75f;
 
@@ -87,6 +89,29 @@ namespace GameLib
         public static class Collisions
         {
             public const int WallCollisionsCheckRadius = 1;
+        }
+
+        public static class DisplaySettings
+        {
+            public static bool ShowTileBorder { get; set; } = false;
+            public static bool ShowTileIndex { get; set; } = true;
+            public static bool ShowTileType { get; set; } = false;
+            public static bool ShowTileTexture { get; set; } = true;
+            public static bool ShowWallHitbox { get; set; } = true;
+
+            public static bool ShowProps { get; set; } = true;
+            public static bool ShowPropsRectangleHitbox { get; set; } = true;
+            public static bool ShowPropsPixelPerfectHitbox { get; set; } = true;
+
+            public static bool ShowEntities { get; set; } = true;
+            public static bool ShowEntitiesRectangleHitbox { get; set; } = true;
+            public static bool ShowEntitiesPixelPerfectHitbox { get; set; } = true;
+            public static bool ShowEntitiesPaths { get; set; } = false;
+
+            public static bool ShowPlayer { get; set; } = true;
+            public static bool ShowPlayerRectangleHitbox { get; set; } = true;
+            public static bool ShowPlayerPixelPerfectHitbox { get; set; } = true;
+            public static bool ShowPlayerSpawnPoint { get; set; } = false;
         }
     }
 }
