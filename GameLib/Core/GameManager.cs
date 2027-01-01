@@ -7,6 +7,7 @@ using SFML.System;
 using SFML.Window;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 
 using static GameLib.GameLibConfig;
@@ -111,7 +112,38 @@ namespace GameLib.Core
 
         internal static void ProcessAttackAction()
         {
-            World.World.Player.TriggerAction_Attack();
+            //World.World.Player.TriggerAction_Attack();
+            Level level = World.World.CurrentLevel;
+            Player player = World.World.Player;
+
+            Vector2f playerCenter = player.RenderPosition;
+            playerCenter += new Vector2f()
+            {
+                X = player.RenderSize.X / 2.0f,
+                Y = player.RenderSize.Y / 2.0f
+            };
+
+            foreach (NpcEntity npc in level.NpcEntities)
+            {
+                Vector2f npcCenter = npc.RenderPosition;
+                npcCenter += new Vector2f()
+                {
+                    X = npc.RenderSize.X / 2.0f,
+                    Y = npc.RenderSize.Y / 2.0f
+                };
+
+                Vector2f delta = npcCenter - playerCenter;
+
+                float length = delta.Length;
+
+                if(length < level.TileRenderSize.X)
+                {
+                    // => hit npc
+
+                }
+
+                Debug.WriteLine($"> length : {length}");
+            }
         }
 
 
